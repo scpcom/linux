@@ -11343,6 +11343,9 @@ static int nl80211_start_radar_detection(struct sk_buff *skb,
 	if (!cfg80211_chandef_dfs_usable(wiphy, &chandef))
 		return -EINVAL;
 
+	if (rdev->wiphy.flags & WIPHY_FLAG_DFS_OFFLOAD)
+		return -EOPNOTSUPP;
+
 	if (nla_get_flag(info->attrs[NL80211_ATTR_RADAR_BACKGROUND]))
 		return cfg80211_start_background_radar_detection(rdev, wdev,
 								 &chandef);
