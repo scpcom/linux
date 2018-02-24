@@ -101,6 +101,7 @@ struct rockchip_pm_domain {
 	struct device_node *node;
 	struct regulator *supply;
 	bool is_ignore_pwr;
+	bool is_qos_saved;
 };
 
 struct rockchip_pmu {
@@ -702,6 +703,7 @@ static int rockchip_pd_power(struct rockchip_pm_domain *pd, bool power_on)
 
 	if (!power_on) {
 		rockchip_pmu_save_qos(pd);
+		pd->is_qos_saved = true;
 
 		/* if powering down, idle request to NIU first */
 		ret = rockchip_pmu_set_idle_request(pd, true);
@@ -719,7 +721,8 @@ static int rockchip_pd_power(struct rockchip_pm_domain *pd, bool power_on)
 		if (ret < 0)
 			goto out;
 
-		rockchip_pmu_restore_qos(pd);
+		if (pd->is_qos_saved)
+			rockchip_pmu_restore_qos(pd);
 	}
 
 out:
