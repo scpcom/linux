@@ -2891,6 +2891,7 @@ static int dw_hdmi_connector_get_modes(struct drm_connector *connector)
 					     connector);
 	const struct drm_edid *drm_edid;
 	struct drm_display_mode *mode;
+	struct drm_display_info *info = &connector->display_info;
 	int i,  ret = 0;
 
 	drm_edid = dw_hdmi_edid_read(hdmi, connector);
@@ -2917,6 +2918,9 @@ static int dw_hdmi_connector_get_modes(struct drm_connector *connector)
 				ret++;
 			}
 		}
+		info->edid_hdmi_dc_modes = 0;
+		info->hdmi.y420_dc_modes = 0;
+		info->color_formats = 0;
 
 		dev_info(hdmi->dev, "failed to get edid\n");
 	}
