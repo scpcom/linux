@@ -675,6 +675,7 @@ static const struct rockchip_dp_chip_data rk3399_edp[] = {
 		.lcdc_sel = GRF_REG_FIELD(0x6250, 5, 5),
 		.chip_type = RK3399_EDP,
 		.reg = 0xff970000,
+		.ssc = true,
 	},
 	{ /* sentinel */ }
 };
@@ -684,6 +685,7 @@ static const struct rockchip_dp_chip_data rk3288_dp[] = {
 		.lcdc_sel = GRF_REG_FIELD(0x025c, 5, 5),
 		.chip_type = RK3288_DP,
 		.reg = 0xff970000,
+		.ssc = true,
 	},
 	{ /* sentinel */ }
 };
