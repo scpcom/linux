@@ -80,6 +80,7 @@ struct rockchip_hdmi {
 	struct clk *hdmiphy_clk;
 	struct clk *phyref_clk;
 	struct clk *grf_clk;
+	struct clk *hclk_vio;
 	struct dw_hdmi *hdmi;
 	struct phy *phy;
 };
@@ -225,6 +226,16 @@ static int rockchip_hdmi_parse_dt(struct rockchip_hdmi *hdmi)
 	if (IS_ERR(hdmi->grf_clk)) {
 		ret = PTR_ERR(hdmi->grf_clk);
 		return dev_err_probe(hdmi->dev, ret, "failed to get grf clock\n");
+	}
+
+	hdmi->hclk_vio = devm_clk_get(hdmi->dev, "hclk_vio");
+	if (PTR_ERR(hdmi->hclk_vio) == -ENOENT) {
+		hdmi->hclk_vio = NULL;
+	} else if (PTR_ERR(hdmi->hclk_vio) == -EPROBE_DEFER) {
+		return -EPROBE_DEFER;
+	} else if (IS_ERR(hdmi->hclk_vio)) {
+		dev_err(hdmi->dev, "failed to get hclk_vio clock\n");
+		return PTR_ERR(hdmi->hclk_vio);
 	}
 
 	ret = devm_regulator_get_enable(hdmi->dev, "avdd-0v9");
@@ -596,6 +607,13 @@ static int dw_hdmi_rockchip_bind(struct device *dev, struct device *master,
 	ret = rockchip_hdmi_parse_dt(hdmi);
 	if (ret) {
 		return dev_err_probe(hdmi->dev, ret, "Unable to parse OF data\n");
+	}
+
+	ret = clk_prepare_enable(hdmi->hclk_vio);
+	if (ret) {
+		dev_err(hdmi->dev, "Failed to enable HDMI hclk_vio: %d\n",
+			ret);
+		return ret;
 	}
 
 	hdmi->phy = devm_phy_optional_get(dev, "hdmi");
