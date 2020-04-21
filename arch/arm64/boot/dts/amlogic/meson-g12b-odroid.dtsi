@@ -227,6 +227,7 @@
 	cpu-supply = <&vddcpu_b>;
 	operating-points-v2 = <&cpu_opp_table_0>;
 	clocks = <&clkc CLKID_CPU_CLK>;
+	#cooling-cells = <2>;
 };
 
 &cpu1 {
@@ -239,6 +240,7 @@
 	cpu-supply = <&vddcpu_a>;
 	operating-points-v2 = <&cpub_opp_table_1>;
 	clocks = <&clkc CLKID_CPUB_CLK>;
+	#cooling-cells = <2>;
 };
 
 &cpu101 {
