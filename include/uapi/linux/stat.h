@@ -175,5 +175,6 @@ struct statx {
 
 #define STATX_ATTR_AUTOMOUNT		0x00001000 /* Dir: Automount trigger */
 
+#define STATX_ATTR_MOUNT_ROOT		0x00002000 /* Root of a mount */
 
 #endif /* _UAPI_LINUX_STAT_H */
