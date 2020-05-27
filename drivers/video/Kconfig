@@ -91,3 +91,4 @@ endif
 source "drivers/gpu/trace/Kconfig"
 
 endmenu
+source "drivers/gpu/arm/Kconfig"
