@@ -9,6 +9,9 @@ obj-$(CONFIG_NVMEM_LAYOUTS)	+= nvmem_layouts.o
 nvmem_layouts-y			:= layouts.o
 obj-y				+= layouts/
 
+obj-$(CONFIG_GENERIC_EFUSE_CLASS) += nvmem_generic_efuse_class.o
+nvmem_generic_efuse_class-y       := generic-efuse-class.o
+
 # Devices
 obj-$(CONFIG_NVMEM_AN8855_EFUSE)	+= nvmem-an8855-efuse.o
 nvmem-an8855-efuse-y 			:= an8855-efuse.o
