@@ -37,6 +37,7 @@ struct rockchip_pwm_chip {
 	struct clk *pclk;
 	const struct rockchip_pwm_data *data;
 	void __iomem *base;
+	unsigned long clk_rate;
 	bool vop_pwm_en; /* indicate voppwm mirror register state */
 	bool center_aligned;
 };
@@ -70,7 +71,6 @@ static int rockchip_pwm_get_state(struct pwm_chip *chip,
 	struct rockchip_pwm_chip *pc = to_rockchip_pwm_chip(chip);
 	u64 prescaled_ns = (u64)pc->data->prescaler * NSEC_PER_SEC;
 	u32 enable_conf = pc->data->enable_conf;
-	unsigned long clk_rate;
 	u64 tmp;
 	u32 val;
 	int ret;
@@ -83,15 +83,13 @@ static int rockchip_pwm_get_state(struct pwm_chip *chip,
 	if (ret)
 		return ret;
 
-	clk_rate = clk_get_rate(pc->clk);
-
 	tmp = readl_relaxed(pc->base + pc->data->regs.period);
 	tmp *= prescaled_ns;
-	state->period = DIV_U64_ROUND_UP(tmp, clk_rate);
+	state->period = DIV_U64_ROUND_UP(tmp, pc->clk_rate);
 
 	tmp = readl_relaxed(pc->base + pc->data->regs.duty);
 	tmp *= prescaled_ns;
-	state->duty_cycle =  DIV_U64_ROUND_UP(tmp, clk_rate);
+	state->duty_cycle =  DIV_U64_ROUND_UP(tmp, pc->clk_rate);
 
 	val = readl_relaxed(pc->base + pc->data->regs.ctrl);
 	state->enabled = (val & enable_conf) == enable_conf;
@@ -112,24 +110,22 @@ static void rockchip_pwm_config(struct pwm_chip *chip, struct pwm_device *pwm,
 {
 	struct rockchip_pwm_chip *pc = to_rockchip_pwm_chip(chip);
 	u64 prescaled_ns = (u64)pc->data->prescaler * NSEC_PER_SEC;
-	u64 clk_rate, tmp;
+	u64 tmp;
 	unsigned long flags;
 	u32 period_ticks, duty_ticks;
 	u32 ctrl;
-
-	clk_rate = clk_get_rate(pc->clk);
 
 	/*
 	 * Since period and duty cycle registers have a width of 32
 	 * bits, every possible input period can be obtained using the
 	 * default prescaler value for all practical clock rate values.
 	 */
-	tmp = mul_u64_u64_div_u64(clk_rate, state->period, prescaled_ns);
+	tmp = mul_u64_u64_div_u64((u64)pc->clk_rate, state->period, prescaled_ns);
 	if (tmp > U32_MAX)
 		tmp = U32_MAX;
 	period_ticks = tmp;
 
-	tmp = mul_u64_u64_div_u64(clk_rate, state->duty_cycle, prescaled_ns);
+	tmp = mul_u64_u64_div_u64((u64)pc->clk_rate, state->duty_cycle, prescaled_ns);
 	if (tmp > U32_MAX)
 		tmp = U32_MAX;
 	duty_ticks = tmp;
@@ -380,6 +376,7 @@ static int rockchip_pwm_probe(struct platform_device *pdev)
 
 	pc->data = device_get_match_data(&pdev->dev);
 	chip->ops = &rockchip_pwm_ops;
+	pc->clk_rate = clk_get_rate(pc->clk);
 
 	enable_conf = pc->data->enable_conf;
 	ctrl = readl_relaxed(pc->base + pc->data->regs.ctrl);
