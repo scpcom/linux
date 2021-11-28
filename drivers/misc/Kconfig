@@ -662,5 +662,6 @@ source "drivers/misc/keba/Kconfig"
 source "drivers/misc/amd-sbi/Kconfig"
 source "drivers/misc/rp1/Kconfig"
 source "drivers/misc/sunxi-addr/Kconfig"
+source "drivers/misc/sunxi-rf/Kconfig"
 
 endmenu
