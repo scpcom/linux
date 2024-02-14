@@ -225,6 +225,7 @@ struct dw_i2c_dev {
 	struct i2c_bus_recovery_info rinfo;
 	u32			bus_capacitance_pF;
 	bool			clk_freq_optimized;
+	int			use_interstop;
 };
 
 #define ACCESS_INTR_MASK			BIT(0)

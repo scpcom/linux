@@ -5,6 +5,7 @@ ifdef CONFIG_TRACE_BRANCH_PROFILING
 CFLAGS_sched_clock.o += -DDISABLE_BRANCH_PROFILING
 endif
 
+obj-y += early_time_log.o
 obj-y += time.o timer.o hrtimer.o sleep_timeout.o
 obj-y += timekeeping.o ntp.o clocksource.o jiffies.o timer_list.o
 obj-y += timeconv.o timecounter.o alarmtimer.o

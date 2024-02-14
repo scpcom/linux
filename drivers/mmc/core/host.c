@@ -302,6 +302,9 @@ int mmc_of_parse(struct mmc_host *host)
 	/* f_max is obtained from the optional "max-frequency" property */
 	device_property_read_u32(dev, "max-frequency", &host->f_max);
 
+	/* f_src is obtained from the optional "src-frequency" property */
+	device_property_read_u32(dev, "src-frequency", &host->f_src);
+
 	device_property_read_u32(dev, "max-sd-hs-hz", &host->max_sd_hs_hz);
 
 	/*
