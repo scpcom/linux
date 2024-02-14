@@ -35,5 +35,6 @@ obj-$(CONFIG_ESP8089) += esp8089/
 obj-$(CONFIG_SPARD_WLAN_SUPPORT) += uwe5622/
 obj-$(CONFIG_BCMDHD) += bcmdhd/
 obj-$(CONFIG_AIC_WLAN_SUPPORT) += aic8800/
+obj-$(CONFIG_WLAN_VENDOR_ICOMMSEMI) += icommsemi/
 
 obj-$(CONFIG_WLAN) += virtual/
