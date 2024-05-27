@@ -22,6 +22,7 @@
 #include <linux/hugetlb.h>
 #include <linux/kfence.h>
 #include <linux/execmem.h>
+#include <linux/efi.h>
 
 #include <asm/alternative.h>
 #include <asm/fixmap.h>
@@ -257,7 +258,7 @@ static void __init setup_bootmem(void)
 	 * In 64-bit, any use of __va/__pa before this point is wrong as we
 	 * did not know the start of DRAM before.
 	 */
-	if (IS_ENABLED(CONFIG_64BIT) && IS_ENABLED(CONFIG_MMU) && !IS_ENABLED(CONFIG_RISCV_EARLY_VA))
+	if (IS_ENABLED(CONFIG_64BIT) && IS_ENABLED(CONFIG_MMU) && !EARLY_VA_ENABLED)
 		kernel_map.va_pa_offset = PAGE_OFFSET - phys_ram_base;
 
 	/*
@@ -747,7 +748,9 @@ void __meminit create_pgd_mapping(pgd_t *pgdp, uintptr_t va, phys_addr_t pa, phy
 
 static uintptr_t __meminit best_map_size(phys_addr_t pa, uintptr_t va, phys_addr_t size)
 {
-#if !IS_ENABLED(CONFIG_RISCV_EARLY_VA)
+	if (EARLY_VA_ENABLED)
+		goto pmd_map_size;
+
 	if (debug_pagealloc_enabled())
 		return PAGE_SIZE;
 
@@ -758,8 +761,8 @@ static uintptr_t __meminit best_map_size(phys_addr_t pa, uintptr_t va, phys_addr
 	if (pgtable_l4_enabled &&
 	    !(pa & (PUD_SIZE - 1)) && !(va & (PUD_SIZE - 1)) && size >= PUD_SIZE)
 		return PUD_SIZE;
-#endif
 
+	pmd_map_size:
 	if (IS_ENABLED(CONFIG_64BIT) &&
 	    !(pa & (PMD_SIZE - 1)) && !(va & (PMD_SIZE - 1)) && size >= PMD_SIZE)
 		return PMD_SIZE;
@@ -1180,7 +1183,7 @@ asmlinkage void __init setup_vm(uintptr_t dtb_pa)
 	 * physical addresses (if the start of dram is different from the
 	 * kernel physical address start).
 	 */
-	kernel_map.va_pa_offset = (IS_ENABLED(CONFIG_64BIT) && !IS_ENABLED(CONFIG_RISCV_EARLY_VA)) ?
+	kernel_map.va_pa_offset = (IS_ENABLED(CONFIG_64BIT) && !EARLY_VA_ENABLED) ?
 				0UL : PAGE_OFFSET - kernel_map.phys_addr;
 
 	memory_limit = KERN_VIRT_SIZE;
