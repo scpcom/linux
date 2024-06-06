@@ -393,3 +393,7 @@ COND_SYSCALL(rseq);
 
 COND_SYSCALL(uretprobe);
 COND_SYSCALL(uprobe);
+
+/* cv181x/cv180x reset c906l */
+COND_SYSCALL(reset_c906l);
+
