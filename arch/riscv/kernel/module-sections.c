@@ -70,6 +70,8 @@ static int cmp_rela(const void *a, const void *b)
 	return i;
 }
 
+/* it seems that the duplicate check is not necessary */
+#ifndef CONFIG_SOC_SPACEMIT
 static bool duplicate_rela(const Elf_Rela *rela, int idx)
 {
 	/*
@@ -78,13 +80,17 @@ static bool duplicate_rela(const Elf_Rela *rela, int idx)
 	 */
 	return idx > 0 && cmp_rela(rela + idx, rela + idx - 1) == 0;
 }
+#endif
 
 static void count_max_entries(const Elf_Rela *relas, size_t num,
 			      unsigned int *plts, unsigned int *gots)
 {
 	for (size_t i = 0; i < num; i++) {
+#ifndef CONFIG_SOC_SPACEMIT
+/* it seems that the duplicate check is not necessary */
 		if (duplicate_rela(relas, i))
 			continue;
+#endif
 
 		switch (ELF_R_TYPE(relas[i].r_info)) {
 		case R_RISCV_CALL_PLT:
