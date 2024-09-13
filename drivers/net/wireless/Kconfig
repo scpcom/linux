@@ -21,7 +21,9 @@ if WLAN
 source "drivers/net/wireless/admtek/Kconfig"
 source "drivers/net/wireless/ath/Kconfig"
 source "drivers/net/wireless/atmel/Kconfig"
+source "drivers/net/wireless/bouffalolab/Kconfig"
 source "drivers/net/wireless/broadcom/Kconfig"
+source "drivers/net/wireless/icommsemi/Kconfig"
 source "drivers/net/wireless/intel/Kconfig"
 source "drivers/net/wireless/intersil/Kconfig"
 source "drivers/net/wireless/marvell/Kconfig"
@@ -50,7 +52,6 @@ source "drivers/net/wireless/esp8089/Kconfig"
 source "drivers/net/wireless/uwe5622/Kconfig"
 source "drivers/net/wireless/bcmdhd/Kconfig"
 source "drivers/net/wireless/aic8800/Kconfig"
-source "drivers/net/wireless/icommsemi/Kconfig"
 
 source "drivers/net/wireless/virtual/Kconfig"
 
