@@ -66,12 +66,18 @@ static int dma_heap_open(struct inode *inode, struct file *file)
 	return 0;
 }
 
+struct dma_buf *gdmabuf[10] = {NULL};
+int gfd_dmabuf[10] = { -1 };
+
 static struct dma_buf *dma_heap_ioctl_allocate(struct file *file, void *data)
 {
+	static int push_count = 0;
+	static int pop_count = 0;
 	struct dma_heap_allocation_data *heap_allocation = data;
 	struct dma_heap *heap = file->private_data;
 	struct dma_buf *dmabuf;
 	int fd;
+	int fd_dma;
 	size_t len;
 
 	if (heap_allocation->fd)
@@ -80,12 +86,33 @@ static struct dma_buf *dma_heap_ioctl_allocate(struct file *file, void *data)
 	if (heap_allocation->fd_flags & ~DMA_HEAP_VALID_FD_FLAGS)
 		return ERR_PTR(-EINVAL);
 
-	if (heap_allocation->heap_flags & ~DMA_HEAP_VALID_HEAP_FLAGS)
-		return ERR_PTR(-EINVAL);
+	if (heap_allocation->heap_flags & ~DMA_HEAP_VALID_HEAP_FLAGS) {
+		//TODO: flags define
+		if (heap_allocation->heap_flags == 0xff || heap_allocation->heap_flags == 0xf0)
+			printk("%s,%d: heap_flas: %llx\n", __func__, __LINE__, heap_allocation->heap_flags);
+		else
+			return ERR_PTR(-EINVAL);
+	}
 
 	len = PAGE_ALIGN(heap_allocation->len);
 	if (!len)
 		return ERR_PTR(-EINVAL);
+
+	//if v4l2-app heap_flags, pop env
+	if (heap_allocation->heap_flags == 0xf0) {
+		dmabuf = gdmabuf[pop_count];
+		fd_dma = gfd_dmabuf[pop_count];
+		pop_count ++;
+		fd = dma_buf_fd(dmabuf, heap_allocation->fd_flags);
+		if (fd < 0) {
+			printk("%s %d: error! heap_flags:%x, fd: %d\n",__func__,__LINE__, heap_allocation->heap_flags, fd);
+			dma_buf_put(dmabuf);
+			return ERR_PTR(fd);
+		}
+		printk("%s,%d: get fd%d, %p to v4l2-app success, heap_flags:%x\n",  __func__, __LINE__, fd, dma_buf_get(fd_dma), heap_allocation->heap_flags);
+
+		return dmabuf;
+	}
 
 	dmabuf = heap->ops->allocate(heap, len, heap_allocation->fd_flags,
 				     heap_allocation->heap_flags);
@@ -98,6 +125,16 @@ static struct dma_buf *dma_heap_ioctl_allocate(struct file *file, void *data)
 		dma_buf_put(dmabuf);
 		return ERR_PTR(fd);
 	}
+	//if cam-test heap_flags, push env
+	if (heap_allocation->heap_flags == 0xff) {
+		gdmabuf[push_count] = dmabuf;
+		gfd_dmabuf[push_count] = fd;
+		dma_buf_get(fd);	//for increase refcount
+		push_count++;
+		printk("%s,%d: alloc buf%p fd:%d, heap_flags:%x, cnt:%d, %d",
+			__func__,__LINE__, dmabuf, fd, heap_allocation->heap_flags, push_count, pop_count);
+	}
+
 
 	heap_allocation->fd = fd;
 

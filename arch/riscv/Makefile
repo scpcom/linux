@@ -141,7 +141,7 @@ CHECKFLAGS += -D__riscv -D__riscv_xlen=$(BITS)
 boot					:= arch/riscv/boot
 boot-image-y				:= Image
 boot-image-$(CONFIG_KERNEL_BZIP2)	:= Image.bz2
-boot-image-$(CONFIG_KERNEL_GZIP)	:= Image.gz.itb
+boot-image-$(CONFIG_KERNEL_GZIP)	:= Image.gz
 boot-image-$(CONFIG_KERNEL_LZ4)		:= Image.lz4
 boot-image-$(CONFIG_KERNEL_LZMA)	:= Image.lzma
 boot-image-$(CONFIG_KERNEL_LZO)		:= Image.lzo
