@@ -53,7 +53,8 @@ mkdir -p "${destdir}"
 # This caters to host programs that participate in Kbuild. objtool and
 # resolve_btfids are out of scope.
 if [ "${CC}" != "${HOSTCC}" ]; then
-	cat "${destdir}/scripts/Makefile" - <<-'EOF' > "${destdir}/scripts/Kbuild"
+	echo 'KBUILD_HOST_CROSS=y' > "${destdir}/scripts/Kbuild"
+	cat "${destdir}/scripts/Makefile" - <<-'EOF' >> "${destdir}/scripts/Kbuild"
 	subdir-y += basic
 	hostprogs-always-y += mod/modpost
 	mod/modpost-objs := $(addprefix mod/, modpost.o file2alias.o sumversion.o symsearch.o)
