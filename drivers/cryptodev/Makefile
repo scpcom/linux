@@ -82,4 +82,3 @@ dist: clean
 cscope:
 	@find . -name "*.[ch]" > cscope.files
 	@cscope -bkq -i cscope.files -f cscope.out
-

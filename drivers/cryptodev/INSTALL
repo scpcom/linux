@@ -29,4 +29,3 @@ $ openssl speed -evp sha1
 * GnuTLS 3.x:
 run the following command prior and after installation and compare.
 $ gnutls-cli --benchmark-ciphers
-

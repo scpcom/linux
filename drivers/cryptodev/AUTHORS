@@ -1,15 +1,15 @@
-Michal Ludvig: 
+Michal Ludvig:
   Initial implementation for linux 2.6.8
 
-Nikos Mavrogiannopoulos: 
+Nikos Mavrogiannopoulos:
   Port to 2.6.27 and later, better compatibility
   with OpenBSD (and FreeBSD) cryptodev and maintanance.
 
-Michael Weiser: 
+Michael Weiser:
   Porting to blkcipher async API. Several hardware drivers
   only implemented this API.
 
-Phil Sutter: 
+Phil Sutter:
   Implemented a zero copy version of the internal engine.
 
 Dmitry Kasatkin:
