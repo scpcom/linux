@@ -1351,7 +1351,6 @@ static int sdhci_cvi_probe(struct platform_device *pdev)
 
 err_add_host:
 pltfm_free:
-	sdhci_pltfm_free(pdev);
 	return ret;
 }
 
@@ -1363,7 +1362,6 @@ static void sdhci_cvi_remove(struct platform_device *pdev)
 	int dead = (readl_relaxed(host->ioaddr + SDHCI_INT_STATUS) == 0xffffffff);
 
 	sdhci_remove_host(host, dead);
-	sdhci_pltfm_free(pdev);
 
 	cvi_proc_shutdown(cvi_host);
 }
