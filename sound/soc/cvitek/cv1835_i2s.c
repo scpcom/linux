@@ -749,16 +749,16 @@ static int cvi_i2s_set_fmt(struct snd_soc_dai *cpu_dai, unsigned int fmt)
 	dev_dbg(dev->dev, "%s, fmt=0x%08x\n", __func__, fmt);
 
 	switch (fmt & SND_SOC_DAIFMT_MASTER_MASK) {
-	case SND_SOC_DAIFMT_CBM_CFM: /* Set codec to Master mode, so I2S IP need to be Slave mode */
+	case SND_SOC_DAIFMT_CBP_CFP: /* Set codec to Master mode, so I2S IP need to be Slave mode */
 		blk_mode_setting |= SLAVE_MODE;
 		dev->role = SLAVE_MODE;
 		break;
-	case SND_SOC_DAIFMT_CBS_CFS: /* Set codec to Slave mode, so I2S IP need to be Master mode */
+	case SND_SOC_DAIFMT_CBC_CFC: /* Set codec to Slave mode, so I2S IP need to be Master mode */
 		blk_mode_setting |= MASTER_MODE;
 		dev->role = MASTER_MODE;
 		break;
-	case SND_SOC_DAIFMT_CBM_CFS:
-	case SND_SOC_DAIFMT_CBS_CFM:
+	case SND_SOC_DAIFMT_CBP_CFC:
+	case SND_SOC_DAIFMT_CBC_CFP:
 		ret = -EINVAL;
 		break;
 	default:

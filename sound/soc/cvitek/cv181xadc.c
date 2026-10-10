@@ -207,10 +207,10 @@ static int cv181xadc_set_dai_fmt(struct snd_soc_dai *dai,
 		dev_err(adc->dev, "dev is NULL\n");
 
 	switch (fmt & SND_SOC_DAIFMT_MASTER_MASK) {
-	case SND_SOC_DAIFMT_CBM_CFM:
+	case SND_SOC_DAIFMT_CBP_CFP:
 		dev_dbg(adc->dev, "Set ADC to MASTER mode\n");
 		break;
-	case SND_SOC_DAIFMT_CBS_CFS:
+	case SND_SOC_DAIFMT_CBC_CFC:
 		dev_err(adc->dev, "Cannot set DAC to SLAVE mode, only support MASTER mode\n");
 		break;
 	default:

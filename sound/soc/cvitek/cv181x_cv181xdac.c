@@ -68,7 +68,7 @@ static struct snd_soc_dai_link cv181x_dac_dai = {
 	.init = cv181x_dac_codec_init,
 	.dai_fmt = SND_SOC_DAIFMT_I2S
 	| SND_SOC_DAIFMT_IB_IF
-	| SND_SOC_DAIFMT_CBS_CFS,
+	| SND_SOC_DAIFMT_CBC_CFC,
 	.playback_only = 1,
 };
 
