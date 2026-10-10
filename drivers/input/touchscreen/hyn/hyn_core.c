@@ -506,6 +506,7 @@ static irqreturn_t hyn_irq_handler(int irq, void *data)
 }
 
 #if defined(CONFIG_FB)
+#if 0
 static int fb_notifier_callback(struct notifier_block *self, unsigned long event, void *data)
 {
     struct fb_event *evdata = data;
@@ -533,6 +534,7 @@ static int fb_notifier_callback(struct notifier_block *self, unsigned long event
 
     return 0;
 }
+#endif
 #elif defined(CONFIG_HAS_EARLYSUSPEND)
 static void hyn_ts_early_suspend(struct early_suspend *handler)
 {
@@ -672,11 +674,13 @@ static int hyn_ts_probe(struct spi_device *client)
     atomic_set(&ts_data->irq_is_disable,ENABLE);
     hyn_irq_set(ts_data , DISABLE);
 #if defined(CONFIG_FB)
+#if 0
     ts_data->fb_notif.notifier_call = fb_notifier_callback;
     ret = fb_register_client(&ts_data->fb_notif);
     if (ret) {
         HYN_ERROR("register fb_notifier failed: %d", ret);
     }
+#endif
 #elif defined(CONFIG_HAS_EARLYSUSPEND)
     ts_data->early_suspend.level = EARLY_SUSPEND_LEVEL_BLANK_SCREEN + 1;
     ts_data->early_suspend.suspend = hyn_ts_early_suspend;
@@ -735,7 +739,9 @@ static int hyn_ts_remove(struct spi_device *client)
         }
         HYN_INFO("ts_remove4");
 #if defined(CONFIG_FB) 
+#if 0
         fb_unregister_client(&ts_data->fb_notif);
+#endif
 #elif defined(CONFIG_HAS_EARLYSUSPEND)
         unregister_early_suspend(&ts_data->early_suspend);
 #endif
