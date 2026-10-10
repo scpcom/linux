@@ -575,13 +575,11 @@ stmmac_probe_config_dt(struct platform_device *pdev, u8 *mac)
 		plat->unicast_filter_entries = dwmac1000_validate_ucast_entries(&pdev->dev, plat->unicast_filter_entries);
 		plat->multicast_filter_bins = dwmac1000_validate_mcast_bins(&pdev->dev, plat->multicast_filter_bins);
 #if defined(CONFIG_ARCH_CV183X)
-		plat->has_gmac4 = 1;
-		plat->has_gmac = 0;
+		plat->core_type = DWMAC_CORE_GMAC4;
 		//plat->tso_en = 1;
 		plat->flags |= STMMAC_FLAG_TSO_EN;
 #else
-		plat->has_gmac4 = 0;
-		plat->has_gmac = 1;
+		plat->core_type = DWMAC_CORE_GMAC;
 		//plat->tso_en = 0;
 #endif
 		plat->pmt = 0;
