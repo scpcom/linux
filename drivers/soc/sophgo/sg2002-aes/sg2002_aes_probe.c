@@ -14,6 +14,7 @@
 #include <linux/uaccess.h>
 #include <linux/slab.h>
 #include <linux/of.h>
+#include <linux/version.h>
 #include "sg2002_aes_probe.h"
 
 #define BASE 0x02060000
@@ -147,7 +148,11 @@ static int __init aes_init(void)
  if (IS_ERR(pdev)) return PTR_ERR(pdev);
  /* Synthetic devices do not pass through OF DMA setup. This kernel defaults
   * them to coherent; SG2002 DMA is noncoherent. Set it before allocating. */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 2, 0))
+ pdev->dev.dma_coherent = false;
+#else
  dev_assign_dma_coherent(&pdev->dev, false);
+#endif
  regs = devm_platform_ioremap_resource(pdev, 0);
  if (IS_ERR(regs)) {err = PTR_ERR(regs); goto device;}
  err = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(32));
