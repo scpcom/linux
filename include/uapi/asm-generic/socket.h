@@ -105,6 +105,8 @@
 
 #define SO_PEERGROUPS		59
 
+#define SO_BINDTOIFINDEX	62
+
 #define SO_ZEROCOPY		60
 
 #define SO_TXTIME		61
