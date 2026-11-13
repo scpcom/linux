@@ -471,7 +471,7 @@ void check_vector_unaligned_access_emulated(struct work_struct *work __always_un
 	__asm__ __volatile__ (
 		".balign 4\n\t"
 		".option push\n\t"
-		".option arch, +zve32x\n\t"
+		AS_OPTION_ARCH_V
 		"       vsetivli zero, 1, e16, m1, ta, ma\n\t"	// Vectors of 16b
 		"       vle16.v v0, (%[ptr])\n\t"		// Load bytes
 		".option pop\n\t"
