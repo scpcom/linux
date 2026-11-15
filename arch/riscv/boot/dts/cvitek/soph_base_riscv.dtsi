@@ -54,6 +54,7 @@
 					       "zicntr", "zicsr",
 					       "zifencei", "zihpm",
 					       "xtheadvector";
+			thead,vlenb = <16>;
 			d-cache-block-size = <64>;
 			d-cache-sets = <512>;
 			d-cache-size = <65536>;
