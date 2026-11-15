@@ -26,6 +26,9 @@ void ghostwrite_set_vulnerable(void)
  */
 bool ghostwrite_enable_mitigation(void)
 {
+	if (IS_ENABLED(CONFIG_VECTOR))
+		return false;
+
 	if (IS_ENABLED(CONFIG_RISCV_ISA_XTHEADVECTOR) &&
 	    ghostwrite_state == VULNERABLE && !cpu_mitigations_off()) {
 		disable_xtheadvector();
