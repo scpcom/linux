@@ -70,6 +70,12 @@ EXPORT_TRACEPOINT_SYMBOL_GPL(mali_sw_counters);
 #include "mali_devfreq.h"
 #include "mali_osk_mali.h"
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+#define del_timer timer_delete
+#define del_timer_sync timer_delete_sync
+#define from_timer timer_container_of
+#endif
+
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 4, 0)
 #include <linux/pm_opp.h>
 #else
