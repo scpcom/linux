@@ -148,7 +148,7 @@ int sunxi_bt_init(struct platform_device *pdev)
 	struct device_node *np = of_find_matching_node(pdev->dev.of_node, sunxi_bt_ids);
 	struct device *dev = &pdev->dev;
 	struct sunxi_bt_platdata *data;
-	enum of_gpio_flags config;
+	struct gpio_desc *desc;
 	int ret = 0;
 	int count, i;
 
@@ -219,14 +219,25 @@ int sunxi_bt_init(struct platform_device *pdev)
 		}
 	}
 
-	data->gpio_bt_rst = of_get_named_gpio_flags(np, "bt_rst_n", 0, &config);
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(np),
+					"bt_rst_n", 0, GPIOD_ASIS, "bt_rst_n");
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		data->gpio_bt_rst = -1;
+	else
+		data->gpio_bt_rst = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(data->gpio_bt_rst)) {
 		dev_err(dev, "get gpio bt_rst failed\n");
 	} else {
-		data->gpio_bt_rst_assert = (config == OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+		data->gpio_bt_rst_assert = (gpiod_is_active_low(desc)) ? 0 : 1;
 		dev_info(dev, "bt_rst gpio=%d assert=%d\n", data->gpio_bt_rst, data->gpio_bt_rst_assert);
 
-		ret = devm_gpio_request(dev, data->gpio_bt_rst, "bt_rst");
+		gpiod_put(desc);
+		ret = devm_gpio_request_one(dev, data->gpio_bt_rst,
+			(!data->gpio_bt_rst_assert) ? GPIOF_OUT_INIT_LOW : GPIOF_OUT_INIT_HIGH, "bt_rst");
 		if (ret < 0) {
 			dev_err(dev, "can't request bt_rst gpio %d\n",
 				data->gpio_bt_rst);
