@@ -58,6 +58,8 @@
 			wlan_busnum    = <0x1>;
 			wlan_regon    = <&pio 6 12 GPIO_ACTIVE_HIGH>;
 			wlan_hostwake  = <&pio 6 10 GPIO_ACTIVE_HIGH>;
+			wlan_regon-gpio    = <&pio 6 12 GPIO_ACTIVE_HIGH>;
+			wlan_hostwake-gpio = <&pio 6 10 GPIO_ACTIVE_HIGH>;
 			/*wlan_power    = "VCC-3V3";*/
 			/*wlan_power_vol = <3300000>;*/
 			/*interrupt-parent = <&pio>;
@@ -78,6 +80,7 @@
 			/*bt_io_vol = <3300000>;*/
 			/*bt_power_vol = <330000>;*/
 			bt_rst_n      = <&pio 6 18 GPIO_ACTIVE_LOW>;
+			bt_rst_n-gpio = <&pio 6 18 GPIO_ACTIVE_LOW>;
 			status        = "okay";
 		};
 	};
