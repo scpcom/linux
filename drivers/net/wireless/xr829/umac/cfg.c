@@ -2125,7 +2125,11 @@ static int ieee80211_leave_ibss(struct wiphy *wiphy, struct net_device *dev)
 	return mac80211_ibss_leave(sdata);
 }
 
-static int ieee80211_set_wiphy_params(struct wiphy *wiphy, u32 changed)
+static int ieee80211_set_wiphy_params(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+		int radio_idx,
+#endif
+		u32 changed)
 {
 	struct ieee80211_local *local = wiphy_priv(wiphy);
 	struct ieee80211_sub_if_data *sdata;
@@ -2177,6 +2181,9 @@ static int ieee80211_set_tx_power(struct wiphy *wiphy,
 */
 static int ieee80211_set_tx_power(struct wiphy *wiphy,
 				  struct wireless_dev *wdev,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+				  int radio_idx,
+#endif
 				  enum nl80211_tx_power_setting type, int mbm)
 {
 	struct ieee80211_local *local = wiphy_priv(wiphy);
@@ -2224,6 +2231,12 @@ static int ieee80211_set_tx_power(struct wiphy *wiphy,
 /*static int ieee80211_get_tx_power(struct wiphy *wiphy, int *dbm)*/
 static int ieee80211_get_tx_power(struct wiphy *wiphy,
 				  struct wireless_dev *wdev,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+				  int radio_idx,
+#endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION (6, 14, 0)
+				  unsigned int link_id,
+#endif
 				  int *dbm)
 {
 	struct ieee80211_local *local = wiphy_priv(wiphy);
@@ -2997,7 +3010,11 @@ static void ieee80211_mgmt_frame_registrations(struct wiphy *wiphy,
 		xr_mac80211_queue_work(&local->hw, &sdata->reconfig_filter);
 }
 
-static int ieee80211_set_antenna(struct wiphy *wiphy, u32 tx_ant, u32 rx_ant)
+static int ieee80211_set_antenna(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+		int radio_idx,
+#endif
+		u32 tx_ant, u32 rx_ant)
 {
 	struct ieee80211_local *local = wiphy_priv(wiphy);
 
@@ -3007,7 +3024,11 @@ static int ieee80211_set_antenna(struct wiphy *wiphy, u32 tx_ant, u32 rx_ant)
 	return drv_set_antenna(local, tx_ant, rx_ant);
 }
 
-static int ieee80211_get_antenna(struct wiphy *wiphy, u32 *tx_ant, u32 *rx_ant)
+static int ieee80211_get_antenna(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+		int radio_idx,
+#endif
+		u32 *tx_ant, u32 *rx_ant)
 {
 	struct ieee80211_local *local = wiphy_priv(wiphy);
 
