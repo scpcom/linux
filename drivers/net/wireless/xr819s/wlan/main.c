@@ -950,7 +950,11 @@ void xradio_unregister_common(struct ieee80211_hw *dev)
 }
 
 #ifdef HW_RESTART
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+static int xradio_find_rfkill(struct device *dev, const void *data)
+#else
 static int xradio_find_rfkill(struct device *dev, void *data)
+#endif
 {
 	if (dev_name(dev)[0] == 'r' && dev_name(dev)[1] == 'f')
 		return true;
