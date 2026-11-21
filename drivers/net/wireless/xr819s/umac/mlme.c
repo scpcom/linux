@@ -2100,7 +2100,11 @@ static void ieee80211_rx_mgmt_beacon(struct ieee80211_sub_if_data *sdata,
 
 	if (local->hw.flags & IEEE80211_HW_PS_NULLFUNC_STACK)
 		directed_tim = ieee80211_check_tim(elems.tim, elems.tim_len,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0)
 						   ifmgd->aid);
+#else
+						   ifmgd->aid, false);
+#endif
 
 	if (ncrc != ifmgd->beacon_crc || !ifmgd->beacon_crc_valid) {
 		ieee80211_rx_bss_info(sdata, mgmt, len, rx_status, &elems,
