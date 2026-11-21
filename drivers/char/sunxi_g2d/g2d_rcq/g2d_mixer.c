@@ -941,7 +941,7 @@ static __s32 g2d_mixer_task_destory(struct g2d_mixer_task *p_task)
 	kfree(p_task->p_para);
 
 	list_del(&p_task->list);
-	ida_simple_remove(&g2d_task_ida, p_task->task_id);
+	ida_free(&g2d_task_ida, p_task->task_id);
 	kfree(p_task->frame);
 	kfree(p_task);
 
@@ -989,7 +989,7 @@ __u32 create_mixer_task(__g2d_info_t *p_g2d_info, struct mixer_para *p_para,
 	task->apply = g2d_mixer_apply;
 	task->mixer_mem_setup = g2d_mixer_mem_setup;
 	task->p_g2d_info = p_g2d_info;
-	task->task_id = ida_simple_get(&g2d_task_ida, 1, 0, GFP_KERNEL);
+	task->task_id = ida_alloc_range(&g2d_task_ida, 1, (0) -1, GFP_KERNEL);
 	if (task->task_id < 0) {
 		goto FREE;
 	}
@@ -1018,7 +1018,7 @@ __u32 create_mixer_task(__g2d_info_t *p_g2d_info, struct mixer_para *p_para,
 
 	return task->task_id;
 IDA_REMOVE:
-	ida_simple_remove(&g2d_task_ida, task->task_id);
+	ida_free(&g2d_task_ida, task->task_id);
 FREE:
 	kfree(task->frame);
 	kfree(task->p_rcq_info);
