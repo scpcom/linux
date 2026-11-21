@@ -1277,10 +1277,20 @@ static void hdmi_dts_parse_pin_config(struct platform_device *pdev)
 		pr_info("ERROR: can not get ddc_en_io_ctrl\n");
 
 	if (hdmi_drv->ddc_ctrl_en) {
-		enum of_gpio_flags flags;
-		hdmi_drv->ddc_ctrl_gpio =
-			of_get_named_gpio_flags(pdev->dev.of_node,
-				"ddc_io_ctrl", 0, &flags);
+		struct gpio_desc *desc;
+
+		desc = devm_gpiod_get_index_optional(&pdev->dev,
+							 "ddc_io_ctrl", 0, GPIOD_ASIS);
+		if (IS_ERR(desc)) {
+			pr_info("ddc ctrl gpio_request is failed\n");
+			return;
+		}
+
+		if (!desc)
+			hdmi_drv->ddc_ctrl_gpio = -1;
+		else
+			hdmi_drv->ddc_ctrl_gpio = desc_to_gpio(desc);
+		gpiod_put(desc);
 
 		if (gpio_request(hdmi_drv->ddc_ctrl_gpio, NULL) != 0) {
 			pr_info("ddc ctrl gpio_request is failed\n");
