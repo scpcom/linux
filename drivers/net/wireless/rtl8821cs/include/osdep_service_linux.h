@@ -401,6 +401,22 @@ __inline static void _cancel_timer_async(_timer *ptimer)
 	del_timer(&ptimer->timer);
 }
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0))
+static inline int rtw_sched_setscheduler(struct task_struct *p, int policy,
+		       const struct sched_param *param)
+{
+	struct sched_attr attr = {
+		.size = sizeof(attr),
+		.sched_policy = policy,
+		.sched_priority = param->sched_priority,
+	};
+
+	return sched_setattr_nocheck(p, &attr);
+}
+#else
+#define rtw_sched_setscheduler sched_setscheduler
+#endif
+
 static inline void _init_workitem(_workitem *pwork, void *pfunc, void *cntx)
 {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 20))

@@ -4666,7 +4666,7 @@ thread_return rtw_recv_thread(thread_context context)
 #ifdef PLATFORM_LINUX
 	struct sched_param param = { .sched_priority = 1 };
 
-	sched_setscheduler(current, SCHED_FIFO, &param);
+	rtw_sched_setscheduler(current, SCHED_FIFO, &param);
 #endif /* PLATFORM_LINUX */
 #endif /*RTW_RECV_THREAD_HIGH_PRIORITY*/
 	thread_enter("RTW_RECV_THREAD");
