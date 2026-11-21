@@ -239,7 +239,9 @@ void xradio_pm_stay_awake(struct xradio_pm_state *pm,
 	pm_printk(XRADIO_DBG_MSG, "%s\n", __func__);
 
 	spin_lock_bh(&pm->lock);
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 10, 0))
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+	cur_tmo = pm->wakelock.ws->timer.expires - jiffies;
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 10, 0))
 	cur_tmo = pm->wakelock.ws.timer.expires - jiffies;
 #else
 	cur_tmo = pm->wakelock.expires - jiffies;
@@ -252,7 +254,9 @@ void xradio_pm_lock_awake(struct xradio_pm_state *pm)
 {
 	pm_printk(XRADIO_DBG_NIY, "%s\n", __func__);
 	spin_lock_bh(&pm->lock);
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 10, 0))
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+	pm->expires_save = pm->wakelock.ws->timer.expires;
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 10, 0))
 	pm->expires_save = pm->wakelock.ws.timer.expires;
 #else
 	pm->expires_save = pm->wakelock.expires;
