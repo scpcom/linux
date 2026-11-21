@@ -677,7 +677,7 @@ static struct snd_soc_dai_link sunxi_card_dai_link[] = {
 		.name		= "audiocodec",
 		.stream_name	= "SUNXI-CODEC",
 		.dai_fmt = SND_SOC_DAIFMT_I2S | SND_SOC_DAIFMT_NB_NF
-				| SND_SOC_DAIFMT_CBM_CFM,
+				| SND_SOC_DAIFMT_CBP_CFP,
 		.init		= sunxi_card_init,
 		.ops		= &sunxi_card_ops,
 		SND_SOC_DAILINK_REG(sun20iw1p1_dai_link),

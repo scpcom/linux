@@ -514,12 +514,12 @@ static int sunxi_daudio_init_fmt(struct sunxi_daudio_info *sunxi_daudio,
 	mem_info = &sunxi_daudio->mem_info;
 
 	switch (fmt & SND_SOC_DAIFMT_MASTER_MASK) {
-	case	SND_SOC_DAIFMT_CBM_CFM:
+	case	SND_SOC_DAIFMT_CBP_CFP:
 		regmap_update_bits(mem_info->regmap, SUNXI_DAUDIO_CTL,
 				(SUNXI_DAUDIO_LRCK_OUT_MASK<<LRCK_OUT),
 				(SUNXI_DAUDIO_LRCK_OUT_DISABLE<<LRCK_OUT));
 		break;
-	case	SND_SOC_DAIFMT_CBS_CFS:
+	case	SND_SOC_DAIFMT_CBC_CFC:
 		regmap_update_bits(mem_info->regmap, SUNXI_DAUDIO_CTL,
 				(SUNXI_DAUDIO_LRCK_OUT_MASK<<LRCK_OUT),
 				(SUNXI_DAUDIO_LRCK_OUT_ENABLE<<LRCK_OUT));
