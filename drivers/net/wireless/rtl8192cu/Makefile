@@ -574,6 +574,8 @@ rtk_core :=	core/rtw_cmd.o \
 		core/rtw_iol.o \
 		core/rtw_sreset.o
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 $(MODULE_NAME)-y += $(rtk_core)
 
 $(MODULE_NAME)-$(CONFIG_INTEL_WIDI) += core/rtw_intel_widi.o
