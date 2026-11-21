@@ -530,9 +530,9 @@ static int xradio_bh(void *arg)
 	int ret = 0;
 
 	bh_printk(XRADIO_DBG_MSG, "%s\n", __func__);
-	ret = sched_setscheduler(hw_priv->bh_thread, SCHED_FIFO, &param);
+	ret = xr_sched_setscheduler(hw_priv->bh_thread, SCHED_FIFO, &param);
 	if (ret)
-		bh_printk(XRADIO_DBG_WARN, "%s sched_setscheduler failed(%d)\n",
+		bh_printk(XRADIO_DBG_WARN, "%s xr_sched_setscheduler failed(%d)\n",
 			__func__, ret);
 
 	for (;;) {
