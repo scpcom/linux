@@ -311,6 +311,10 @@ pull up or pull down(default 0), driver level(default 1), data>
 	lcd_gpio_1      = <&pio PE 16 GPIO_ACTIVE_HIGH>;
 	lcd_gpio_2      = <&pio PE 12 GPIO_ACTIVE_HIGH>;
 	lcd_gpio_3      = <&pio PE 15 GPIO_ACTIVE_HIGH>;
+	lcd_gpio_0-gpio = <&pio PG 13 GPIO_ACTIVE_HIGH>;
+	lcd_gpio_1-gpio = <&pio PE 16 GPIO_ACTIVE_HIGH>;
+	lcd_gpio_2-gpio = <&pio PE 12 GPIO_ACTIVE_HIGH>;
+	lcd_gpio_3-gpio = <&pio PE 15 GPIO_ACTIVE_HIGH>;
 	pinctrl-0       = <&lcd_rgb666_pins>;
 	pinctrl-1       = <&lcd_rgb666_sleep_pins>;
 };
