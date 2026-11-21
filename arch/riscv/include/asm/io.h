@@ -16,7 +16,7 @@
 #include <asm/mmiowb.h>
 #include <asm/early_ioremap.h>
 
-#define ioremap_wc(addr, size)		ioremap_prot((addr), (size), _pgprot_writecombine(PAGE_KERNEL))
+#define ioremap_wc(addr, size)		ioremap_prot((addr), (size), pgprot_writecombine(PAGE_KERNEL))
 #define ioremap_cache(addr, size)	ioremap_prot((addr), (size), pgprot_val(PAGE_KERNEL))
 #define ioremap_nocache(addr, size)	ioremap((addr), (size))
 
@@ -32,9 +32,6 @@
 #ifdef CONFIG_MMU
 #define IO_SPACE_LIMIT		(PCI_IO_SIZE - 1)
 #define PCI_IOBASE		((void __iomem *)PCI_IO_START)
-
-#define ioremap_wc(addr, size)	\
-	ioremap_prot((addr), (size), __pgprot(_PAGE_KERNEL_NC))
 
 #endif /* CONFIG_MMU */
 
