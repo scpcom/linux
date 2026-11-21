@@ -2456,8 +2456,8 @@ static int sunxi_codec_parse_params(struct device_node *np,
 			sunxi_codec->spk_config.used = 0;
 			LOG_ERR("gpio-spk set failed, SPK not work!");
 		} else {
-			ret = devm_gpio_request(&pdev->dev,
-				sunxi_codec->spk_config.spk_gpio, "SPK");
+			ret = devm_gpio_request_one(&pdev->dev,
+				sunxi_codec->spk_config.spk_gpio, GPIOF_OUT_INIT_HIGH, "SPK");
 			if (ret) {
 				sunxi_codec->spk_config.used = 0;
 				LOG_ERR("gpio-spk set failed, SPK not work!");
@@ -2475,8 +2475,8 @@ static int sunxi_codec_parse_params(struct device_node *np,
 			sunxi_codec->spk_pwr_config.used = 0;
 			LOG_ERR("gpio-spk-pwr set failed, SPK not work!");
 		} else {
-			ret = devm_gpio_request(&pdev->dev,
-				sunxi_codec->spk_pwr_config.spk_gpio, "SPK POWER");
+			ret = devm_gpio_request_one(&pdev->dev,
+				sunxi_codec->spk_pwr_config.spk_gpio, GPIOF_OUT_INIT_HIGH, "SPK POWER");
 			if (ret) {
 				sunxi_codec->spk_pwr_config.used = 0;
 				LOG_ERR("gpio-spk-pwr set failed, SPK not work!");
