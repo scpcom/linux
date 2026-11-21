@@ -323,6 +323,7 @@ pull up or pull down(default 0), driver level(default 1), data>
 	smart_color         = <90>;
 
 	lcd_gpio_0 =  <&pio PG 13 GPIO_ACTIVE_HIGH>;
+	lcd_gpio_0-gpio =  <&pio PG 13 GPIO_ACTIVE_HIGH>;
 	pinctrl-0 = <&dsi_4lane_pins>;
 	pinctrl-1 = <&dsi_4lane_sleep_pins>;
 };
