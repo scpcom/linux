@@ -83,7 +83,7 @@ static int asoc_simple_card_startup(struct snd_pcm_substream *substream)
 	struct snd_soc_pcm_runtime *rtd = substream->private_data;
 	struct simple_util_priv *priv =	snd_soc_card_get_drvdata(rtd->card);
 	struct simple_dai_props *dai_props =
-		simple_priv_to_props(priv, rtd->num);
+		simple_priv_to_props(priv, rtd->id);
 	int ret;
 
 	ret = clk_prepare_enable(dai_props->cpu_dai.clk);
@@ -105,7 +105,7 @@ static void asoc_simple_card_shutdown(struct snd_pcm_substream *substream)
 	struct snd_soc_pcm_runtime *rtd = substream->private_data;
 	struct simple_util_priv *priv =	snd_soc_card_get_drvdata(rtd->card);
 	struct simple_dai_props *dai_props =
-		simple_priv_to_props(priv, rtd->num);
+		simple_priv_to_props(priv, rtd->id);
 
 	clk_disable_unprepare(dai_props->cpu_dai.clk);
 
@@ -118,7 +118,7 @@ static int asoc_simple_card_hw_params(struct snd_pcm_substream *substream,
 {
 	struct snd_soc_pcm_runtime *rtd = substream->private_data;
 	struct simple_util_priv *priv = snd_soc_card_get_drvdata(rtd->card);
-	struct snd_soc_dai_link *dai_link = simple_priv_to_link(priv, rtd->num);//num is idx????
+	struct snd_soc_dai_link *dai_link = simple_priv_to_link(priv, rtd->id);//num is idx????
 	struct snd_soc_dai *codec_dai = snd_soc_rtd_to_codec(rtd, 0);
 	struct snd_soc_dai *cpu_dai = snd_soc_rtd_to_cpu(rtd, 0);
 	int ret, clk_div;
@@ -207,7 +207,7 @@ static int asoc_simple_card_dai_init(struct snd_soc_pcm_runtime *rtd)
 	struct snd_soc_dai *codec = snd_soc_rtd_to_codec(rtd, 0);
 	struct snd_soc_dai *cpu = snd_soc_rtd_to_cpu(rtd, 0);
 	struct simple_dai_props *dai_props =
-		simple_priv_to_props(priv, rtd->num);
+		simple_priv_to_props(priv, rtd->id);
 	int ret;
 
 	ret = asoc_simple_card_init_dai(codec, &dai_props->codec_dai);
@@ -366,7 +366,7 @@ static int simple_link_init(struct simple_util_priv *priv,
 	dai_link->init			= asoc_simple_card_dai_init;
 	dai_link->ops			= &asoc_simple_card_ops;
 
-	return simple_util_set_dailink_name(dev, dai_link, name);
+	return simple_util_set_dailink_name(priv, dai_link, name);
 }
 
 static int asoc_simple_card_dai_link_of(struct device_node *node,
@@ -502,7 +502,7 @@ static int asoc_simple_card_parse_of(struct device_node *node,
 			goto card_parse_end;
 	}
 
-	ret = simple_util_parse_card_name(&priv->snd_card, PREFIX);
+	ret = simple_util_parse_card_name(priv, PREFIX);
 
 card_parse_end:
 	of_node_put(dai_link);
