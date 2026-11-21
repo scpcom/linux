@@ -182,3 +182,4 @@ static int __init vf_init(void)
 
 late_initcall_sync(vf_init);
 MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("sunxi vf test.");
