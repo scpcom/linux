@@ -10,6 +10,6 @@
 #ifndef __SUNXI_SHA256_H
 #define __SUNXI_SHA256_H
 
-extern int hmac_sha256(const uint8_t *plaintext, ssize_t psize, uint8_t *output);
+extern int sunxi_hmac_sha256(const uint8_t *plaintext, ssize_t psize, uint8_t *output);
 
 #endif  /* __SUNXI_SHA256_H */

@@ -237,7 +237,7 @@ static int addr_factory(struct device_node *np,
 				initial = 0;
 				return -1;
 			}
-			if (hmac_sha256(id, ID_LEN, hash)) {
+			if (sunxi_hmac_sha256(id, ID_LEN, hash)) {
 				initial = 0;
 				return -1;
 			}
