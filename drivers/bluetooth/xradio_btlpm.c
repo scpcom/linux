@@ -602,7 +602,7 @@ static int bluesleep_probe(struct platform_device *pdev)
 {
 	struct device_node *np = pdev->dev.of_node;
 	struct device *dev = &pdev->dev;
-	enum of_gpio_flags config;
+	struct gpio_desc *desc;
 	int ret;
 	u32 val;
 
@@ -611,13 +611,23 @@ static int bluesleep_probe(struct platform_device *pdev)
 		return -ENOMEM;
 
 	//get bt_wake & bt_host_wake from sys_config.fex
-	bsi->ext_wake = of_get_named_gpio_flags(np, "bt_wake", 0, &config);
+	desc = devm_gpiod_get_index_optional(&pdev->dev,
+					     "bt_wake", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		bsi->ext_wake = -1;
+	else
+		bsi->ext_wake = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(bsi->ext_wake)) {
 		BT_ERR("get gpio bt_wake failed");
 		return -EINVAL;
 	}
 
-	bsi->bt_wake_polarity = (config == OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+	bsi->bt_wake_polarity = (gpiod_is_active_low(desc)) ? 0 : 1;
+	gpiod_put(desc);
 	if (assert_level != -1) {
 		bsi->bt_wake_polarity = (assert_level & 0x01) > 0;
 		BT_SLEEP_DBG("override bt_wake polarity to %d", bsi->bt_wake_polarity);
@@ -625,7 +635,8 @@ static int bluesleep_probe(struct platform_device *pdev)
 
 	BT_SLEEP_DBG("bt_wake polarity: %d", bsi->bt_wake_polarity);
 
-	ret = devm_gpio_request(dev, bsi->ext_wake, "bt_wake");
+	ret = devm_gpio_request_one(dev, bsi->ext_wake,
+		(gpiod_is_active_low(desc)) ? GPIOF_OUT_INIT_LOW : GPIOF_OUT_INIT_HIGH, "bt_wake");
 	if (ret < 0) {
 		BT_ERR("can't request bt_wake gpio %d",
 			bsi->ext_wake);
@@ -638,13 +649,23 @@ static int bluesleep_probe(struct platform_device *pdev)
 		goto exit;
 	}
 
-	bsi->host_wake = of_get_named_gpio_flags(np, "bt_hostwake", 0, &config);
+	desc = devm_gpiod_get_index_optional(&pdev->dev,
+					     "bt_hostwake", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		bsi->host_wake = -1;
+	else
+		bsi->host_wake = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(bsi->host_wake)) {
 		BT_ERR("get gpio bt_hostwake failed");
 		return -EINVAL;
 	}
 
-	bsi->host_wake_polarity = (config == OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+	bsi->host_wake_polarity = (gpiod_is_active_low(desc)) ? 0 : 1;
+	gpiod_put(desc);
 	if (assert_level != -1) {
 		bsi->host_wake_polarity = (assert_level & 0x02) > 0;
 		BT_SLEEP_DBG("override host_wake polarity to %d", bsi->host_wake_polarity);
@@ -652,7 +673,8 @@ static int bluesleep_probe(struct platform_device *pdev)
 
 	BT_SLEEP_DBG("host_wake polarity: %d", bsi->host_wake_polarity);
 
-	ret = devm_gpio_request(dev, bsi->host_wake, "bt_hostwake");
+	ret = devm_gpio_request_one(dev, bsi->host_wake,
+		GPIOF_IN, "bt_hostwake");
 	if (ret < 0) {
 		BT_ERR("can't request bt_hostwake gpio %d",
 			bsi->host_wake);
