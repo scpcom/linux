@@ -42,7 +42,8 @@ MODULE_LICENSE("GPL");
 MODULE_ALIAS("xradio_core");
 
 char *drv_version   = XRADIO_VERSION;
-char *drv_buildtime = __DATE__" "__TIME__;
+//char *drv_buildtime = __DATE__" "__TIME__;
+char *drv_buildtime = " ";
 
 #define XRADIO_MAC_CHARLEN 18
 #ifdef XRADIO_MACPARAM_HEX
