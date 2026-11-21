@@ -90,6 +90,8 @@
 		uart_index  = <0x1>;
 		bt_wake     = <&pio 6 16 GPIO_ACTIVE_HIGH>;
 		bt_hostwake = <&pio 6 17 GPIO_ACTIVE_HIGH>;
+		bt_wake-gpio     = <&pio 6 16 GPIO_ACTIVE_HIGH>;
+		bt_hostwake-gpio = <&pio 6 17 GPIO_ACTIVE_HIGH>;
 		status      = "okay";
 	};
 
