@@ -21,6 +21,24 @@
 #include <net/mac80211_xr.h>
 #include <asm/bitops.h>
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0))
+#include <uapi/linux/sched/types.h>
+
+static inline int xr_sched_setscheduler(struct task_struct *p, int policy,
+		       const struct sched_param *param)
+{
+	struct sched_attr attr = {
+		.size = sizeof(attr),
+		.sched_policy = policy,
+		.sched_priority = param->sched_priority,
+	};
+
+	return sched_setattr_nocheck(p, &attr);
+}
+#else
+#define xr_sched_setscheduler sched_setscheduler
+#endif
+
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
 #define del_timer timer_delete
 #define del_timer_sync timer_delete_sync

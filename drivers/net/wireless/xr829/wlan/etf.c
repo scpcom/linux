@@ -218,7 +218,7 @@ static int adapter_start_thread(void)
 		ret = PTR_ERR(adapter_priv.thread_tsk);
 		adapter_priv.thread_tsk = NULL;
 	} else {
-		sched_setscheduler(adapter_priv.thread_tsk, SCHED_NORMAL, &param);
+		xr_sched_setscheduler(adapter_priv.thread_tsk, SCHED_NORMAL, &param);
 		wake_up_process(adapter_priv.thread_tsk);
 	}
 	return ret;

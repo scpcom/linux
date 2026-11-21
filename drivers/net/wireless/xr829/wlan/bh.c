@@ -295,12 +295,12 @@ int thread_dpa_up(struct task_struct *p, s8 *prio_index)
 			.sched_priority = g_dpa[idx].priority
 		};
 		bh_printk(XRADIO_DBG_NIY, "%s=%d\n", __func__, idx);
-		ret = sched_setscheduler(p, g_dpa[idx].policy, &param);
+		ret = xr_sched_setscheduler(p, g_dpa[idx].policy, &param);
 		if (!ret)
 			*prio_index = idx;
 		else
 			bh_printk(XRADIO_DBG_ERROR,
-				"%s, sched_setscheduler failed, idx=%d\n",
+				"%s, xr_sched_setscheduler failed, idx=%d\n",
 				__func__, idx);
 		return ret;
 	} else {
@@ -325,12 +325,12 @@ int thread_dpa_down(struct task_struct *p, u8 *prio_index)
 			.sched_priority = g_dpa[idx].priority
 		};
 		bh_printk(XRADIO_DBG_NIY, "%s=%d\n", __func__, idx);
-		ret = sched_setscheduler(p, g_dpa[idx].policy, &param);
+		ret = xr_sched_setscheduler(p, g_dpa[idx].policy, &param);
 		if (!ret)
 			*prio_index = idx;
 		else
 			bh_printk(XRADIO_DBG_ERROR,
-				"%s, sched_setscheduler failed, idx=%d\n",
+				"%s, xr_sched_setscheduler failed, idx=%d\n",
 				__func__, idx);
 		return ret;
 	} else {
@@ -345,7 +345,7 @@ static inline int proc_set_priority(struct xradio_common *hw_priv, u8 idx)
 		.sched_priority = g_dpa[idx].priority
 	};
 	hw_priv->proc.proc_prio = idx;
-	return sched_setscheduler(hw_priv->proc.proc_thread,
+	return xr_sched_setscheduler(hw_priv->proc.proc_thread,
 			g_dpa[idx].policy, &param);
 }
 int dpa_proc_tx;
@@ -427,11 +427,11 @@ static int xradio_proc(void *arg)
 #if BH_PROC_DPA
 	ret = proc_set_priority(hw_priv, 3);
 #else
-	ret = sched_setscheduler(hw_priv->proc.proc_thread,
+	ret = xr_sched_setscheduler(hw_priv->proc.proc_thread,
 			SCHED_FIFO, &param);
 #endif
 	if (ret)
-		bh_printk(XRADIO_DBG_WARN, "%s sched_setscheduler failed(%d)\n",
+		bh_printk(XRADIO_DBG_WARN, "%s xr_sched_setscheduler failed(%d)\n",
 			__func__, ret);
 
 	for (;;) {
@@ -1284,9 +1284,9 @@ static int xradio_bh(void *arg)
 	int vif_selected;
 
 	bh_printk(XRADIO_DBG_MSG, "%s\n", __func__);
-	ret = sched_setscheduler(hw_priv->bh_thread, SCHED_FIFO, &param);
+	ret = xr_sched_setscheduler(hw_priv->bh_thread, SCHED_FIFO, &param);
 	if (ret)
-		bh_printk(XRADIO_DBG_WARN, "%s sched_setscheduler failed(%d)\n",
+		bh_printk(XRADIO_DBG_WARN, "%s xr_sched_setscheduler failed(%d)\n",
 			__func__, ret);
 
 	PERF_INFO_GETTIME(&last_showtime);
