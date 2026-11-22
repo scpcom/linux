@@ -136,6 +136,8 @@ rtk_core :=				\
 
 8188eu-y += $(_OS_INTFS_FILES)
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 obj-$(CONFIG_RTL8188EU) := 8188eu.o
 
 else
