@@ -87,6 +87,7 @@ kbase_dma_fence_enable_signaling(struct fence *fence)
 	return true;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0)
 static void
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 10, 0)
 kbase_dma_fence_fence_value_str(struct dma_fence *fence, char *str, int size)
@@ -100,6 +101,7 @@ kbase_dma_fence_fence_value_str(struct fence *fence, char *str, int size)
 	snprintf(str, size, "%u", fence->seqno);
 #endif
 }
+#endif
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 10, 0)
 static const struct dma_fence_ops kbase_dma_fence_ops = {
@@ -111,7 +113,9 @@ static const struct fence_ops kbase_dma_fence_ops = {
 	.enable_signaling = kbase_dma_fence_enable_signaling,
 	/* Use the default wait */
 	.wait = fence_default_wait,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0)
 	.fence_value_str = kbase_dma_fence_fence_value_str,
+#endif
 };
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 10, 0)
