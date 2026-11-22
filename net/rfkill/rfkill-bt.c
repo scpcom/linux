@@ -128,15 +128,17 @@ static irqreturn_t rfkill_rk_wake_host_irq(int irq, void *dev)
 	return IRQ_HANDLED;
 }
 
-static int rfkill_rk_setup_gpio(struct platform_device *pdev,
+static int _rfkill_rk_setup_gpio(struct platform_device *pdev,
 				struct rfkill_rk_gpio *gpio, const char *prefix,
-				const char *name)
+				const char *name, bool input)
 {
 	if (gpio_is_valid(gpio->io)) {
 		int ret = 0;
 
 		sprintf(gpio->name, "%s_%s", prefix, name);
-		ret = devm_gpio_request(&pdev->dev, gpio->io, gpio->name);
+		ret = devm_gpio_request_one(&pdev->dev, gpio->io,
+				input ? GPIOF_IN : (gpio->enable) ? GPIOF_OUT_INIT_HIGH: GPIOF_OUT_INIT_LOW,
+				gpio->name);
 		if (ret) {
 			LOG("Failed to get %s gpio.\n", gpio->name);
 			return -1;
@@ -146,6 +148,13 @@ static int rfkill_rk_setup_gpio(struct platform_device *pdev,
 	return 0;
 }
 
+static int rfkill_rk_setup_gpio(struct platform_device *pdev,
+				struct rfkill_rk_gpio *gpio, const char *prefix,
+				const char *name)
+{
+	return _rfkill_rk_setup_gpio(pdev, gpio, prefix, name, false);
+}
+
 static int rfkill_rk_setup_wake_irq(struct rfkill_rk_data *rfkill, int flag)
 {
 	int ret = 0;
@@ -153,8 +162,8 @@ static int rfkill_rk_setup_wake_irq(struct rfkill_rk_data *rfkill, int flag)
 
 	if (!flag) {
 		rfkill->irq_req = 0;
-		ret = rfkill_rk_setup_gpio(rfkill->pdev, &irq->gpio,
-					   rfkill->pdata->name, "wake_host");
+		ret = _rfkill_rk_setup_gpio(rfkill->pdev, &irq->gpio,
+					    rfkill->pdata->name, "wake_host", true);
 		if (ret)
 			goto fail1;
 	}
@@ -505,7 +514,7 @@ static int bluetooth_platdata_parse_dt(struct device *dev,
 {
 	struct device_node *node = dev->of_node;
 	int gpio;
-	enum of_gpio_flags flags;
+	struct gpio_desc *desc;
 
 	if (!node)
 		return -ENODEV;
@@ -519,10 +528,20 @@ static int bluetooth_platdata_parse_dt(struct device *dev,
 		data->power_toggle = false;
 	}
 
-	gpio = of_get_named_gpio_flags(node, "uart_rts_gpios", 0, &flags);
+	desc = devm_gpiod_get_index_optional(dev,
+					     "uart_rts", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gpio = -1;
+	else
+		gpio = desc_to_gpio(desc);
+
 	if (gpio_is_valid(gpio)) {
 		data->rts_gpio.io = gpio;
-		data->rts_gpio.enable = (flags == GPIO_ACTIVE_HIGH) ? 1 : 0;
+		data->rts_gpio.enable = (!gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
 		LOG("%s: get property: uart_rts_gpios = %d.\n", __func__, gpio);
 		data->pinctrl = devm_pinctrl_get(dev);
 		if (!IS_ERR(data->pinctrl)) {
@@ -542,34 +561,73 @@ static int bluetooth_platdata_parse_dt(struct device *dev,
 		LOG("%s: uart_rts_gpios is no-in-use.\n", __func__);
 	}
 
-	gpio = of_get_named_gpio_flags(node, "BT,power_gpio", 0, &flags);
+	desc = devm_gpiod_get_index_optional(dev,
+					     "BT,power", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gpio = -1;
+	else
+		gpio = desc_to_gpio(desc);
+
 	if (gpio_is_valid(gpio)) {
 		data->poweron_gpio.io = gpio;
-		data->poweron_gpio.enable = (flags == GPIO_ACTIVE_HIGH) ? 1 : 0;
+		data->poweron_gpio.enable = (!gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
 		LOG("%s: get property: BT,power_gpio = %d.\n", __func__, gpio);
 	} else {
 		data->poweron_gpio.io = -1;
 	}
-	gpio = of_get_named_gpio_flags(node, "BT,reset_gpio", 0, &flags);
+	desc = devm_gpiod_get_index_optional(dev,
+					     "BT,reset", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gpio = -1;
+	else
+		gpio = desc_to_gpio(desc);
 	if (gpio_is_valid(gpio)) {
 		data->reset_gpio.io = gpio;
-		data->reset_gpio.enable = (flags == GPIO_ACTIVE_HIGH) ? 1 : 0;
+		data->reset_gpio.enable = (!gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
 		LOG("%s: get property: BT,reset_gpio = %d.\n", __func__, gpio);
 	} else {
 		data->reset_gpio.io = -1;
 	}
-	gpio = of_get_named_gpio_flags(node, "BT,wake_gpio", 0, &flags);
+	desc = devm_gpiod_get_index_optional(dev,
+					     "BT,wake", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gpio = -1;
+	else
+		gpio = desc_to_gpio(desc);
+
 	if (gpio_is_valid(gpio)) {
 		data->wake_gpio.io = gpio;
-		data->wake_gpio.enable = (flags == GPIO_ACTIVE_HIGH) ? 1 : 0;
+		data->wake_gpio.enable = (!gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
 		LOG("%s: get property: BT,wake_gpio = %d.\n", __func__, gpio);
 	} else {
 		data->wake_gpio.io = -1;
 	}
-	gpio = of_get_named_gpio_flags(node, "BT,wake_host_irq", 0, &flags);
+	desc = devm_gpiod_get_index_optional(dev,
+					     "BT,wake_host", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gpio = -1;
+	else
+		gpio = desc_to_gpio(desc);
+
 	if (gpio_is_valid(gpio)) {
 		data->wake_host_irq.gpio.io = gpio;
-		data->wake_host_irq.gpio.enable = flags;
+		data->wake_host_irq.gpio.enable = (gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
 		LOG("%s: get property: BT,wake_host_irq = %d.\n", __func__,
 		    gpio);
 	} else {
