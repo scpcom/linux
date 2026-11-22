@@ -159,7 +159,7 @@ static inline void _timer_hdl(unsigned long cntx)
 #endif
 {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
-	struct nas_ctrl_timer_list *ptimer = from_timer(ptimer, in_timer, timer);
+	struct nas_ctrl_timer_list *ptimer = timer_container_of(ptimer, in_timer, timer);
 #else
 	struct nas_ctrl_timer_list *ptimer = (_timer *)cntx;
 #endif
@@ -188,12 +188,12 @@ int nas_ctrl_mod_timer(struct nas_ctrl_timer_list *ptimer, unsigned long expires
 
 int nas_ctrl_del_timer(struct nas_ctrl_timer_list * ptimer)
 {
-	return del_timer(&ptimer->timer);
+	return timer_delete(&ptimer->timer);
 }
 
 int nas_ctrl_del_timer_sync(struct nas_ctrl_timer_list *ptimer)
 {
-	return del_timer_sync(&ptimer->timer);
+	return timer_delete_sync(&ptimer->timer);
 }
 
 int nas_ctrl_timer_pending(const struct nas_ctrl_timer_list *ptimer)
