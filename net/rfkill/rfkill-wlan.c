@@ -545,7 +545,7 @@ static int wlan_platdata_parse_dt(struct device *dev,
 	const char *strings;
 	u32 value;
 	int gpio, ret;
-	enum of_gpio_flags flags;
+	struct gpio_desc *desc;
 	u32 ext_clk_value = 0;
 
 	if (!node)
@@ -607,46 +607,82 @@ static int wlan_platdata_parse_dt(struct device *dev,
 	} else {
 		data->mregulator.power_ctrl_by_pmu = false;
 		LOG("%s: wifi power controled by gpio.\n", __func__);
-		gpio = of_get_named_gpio_flags(node, "WIFI,poweren_gpio", 0,
-					       &flags);
+		desc = devm_gpiod_get_index_optional(dev,
+						     "WIFI,poweren", 0, GPIOD_ASIS);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio = -1;
+		else
+			gpio = desc_to_gpio(desc);
+
 		if (gpio_is_valid(gpio)) {
 			data->power_n.io = gpio;
 			data->power_n.enable =
-				(flags == GPIO_ACTIVE_HIGH) ? 1 : 0;
-			LOG("%s: WIFI,poweren_gpio = %d flags = %d.\n",
-			    __func__, gpio, flags);
+				(!gpiod_is_active_low(desc)) ? 1 : 0;
+			gpiod_put(desc);
+			LOG("%s: WIFI,poweren_gpio = %d enable = %d.\n",
+			    __func__, gpio, data->power_n.enable);
 		} else {
 			data->power_n.io = -1;
 		}
-		gpio = of_get_named_gpio_flags(node, "WIFI,vbat_gpio", 0,
-					       &flags);
+		desc = devm_gpiod_get_index_optional(dev,
+						     "WIFI,vbat", 0, GPIOD_ASIS);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio = -1;
+		else
+			gpio = desc_to_gpio(desc);
+
 		if (gpio_is_valid(gpio)) {
 			data->vbat_n.io = gpio;
 			data->vbat_n.enable =
-				(flags == GPIO_ACTIVE_HIGH) ? 1 : 0;
-			LOG("%s: WIFI,vbat_gpio = %d, flags = %d.\n",
-			    __func__, gpio, flags);
+				(!gpiod_is_active_low(desc)) ? 1 : 0;
+			gpiod_put(desc);
+			LOG("%s: WIFI,vbat_gpio = %d, enable = %d.\n",
+			    __func__, gpio, data->vbat_n.enable);
 		} else {
 			data->vbat_n.io = -1;
 		}
-		gpio = of_get_named_gpio_flags(node, "WIFI,reset_gpio", 0,
-					       &flags);
+		desc = devm_gpiod_get_index_optional(dev,
+						     "WIFI,reset", 0, GPIOD_ASIS);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio = -1;
+		else
+			gpio = desc_to_gpio(desc);
+
 		if (gpio_is_valid(gpio)) {
 			data->reset_n.io = gpio;
 			data->reset_n.enable =
-				(flags == GPIO_ACTIVE_HIGH) ? 1 : 0;
-			LOG("%s: WIFI,reset_gpio = %d, flags = %d.\n",
-			    __func__, gpio, flags);
+				(!gpiod_is_active_low(desc)) ? 1 : 0;
+			gpiod_put(desc);
+			LOG("%s: WIFI,reset_gpio = %d, enable = %d.\n",
+			    __func__, gpio, data->reset_n.enable);
 		} else {
 			data->reset_n.io = -1;
 		}
-		gpio = of_get_named_gpio_flags(node, "WIFI,host_wake_irq", 0,
-					       &flags);
+		desc = devm_gpiod_get_index_optional(dev,
+						     "WIFI,host_wake", 0, GPIOD_ASIS);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio = -1;
+		else
+			gpio = desc_to_gpio(desc);
+
 		if (gpio_is_valid(gpio)) {
 			data->wifi_int_b.io = gpio;
-			data->wifi_int_b.enable = !flags;
-			LOG("%s: WIFI,host_wake_irq = %d, flags = %d.\n",
-			    __func__, gpio, flags);
+			data->wifi_int_b.enable = (!gpiod_is_active_low(desc)) ? 1 : 0;
+			gpiod_put(desc);
+			LOG("%s: WIFI,host_wake_irq = %d, enable = %d.\n",
+			    __func__, gpio, data->wifi_int_b.enable);
 		} else {
 			data->wifi_int_b.io = -1;
 		}
