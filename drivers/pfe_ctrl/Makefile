@@ -139,6 +139,9 @@ pfe-y += pfe_emulation.o
 EXTRA_CFLAGS+=-DCONFIG_PLATFORM_EMULATION
 endif
 
+ccflags-y += $(EXTRA_CFLAGS)
+ldflags-y += $(EXTRA_LDFLAGS)
+
 distclean:
 	rm -rf pfe_ctrl-src.tar.gz pfe-src.tar.gz
 
