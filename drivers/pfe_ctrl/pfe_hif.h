@@ -224,7 +224,11 @@ struct pfe_hif {
 
 	spinlock_t tx_lock;
 	spinlock_t lock;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,14,0)
 	struct net_device	dummy_dev;
+#else
+	struct net_device	*dummy_dev;
+#endif
 	struct napi_struct	napi;
 	struct device *dev;
 
