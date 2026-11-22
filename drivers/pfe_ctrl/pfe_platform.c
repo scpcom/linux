@@ -493,3 +493,4 @@ module_init(pfe_module_init);
 module_exit(pfe_module_exit);
 #endif
 MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("pfe 10/100/1000 Ethernet platform support");
