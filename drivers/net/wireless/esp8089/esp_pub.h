@@ -251,4 +251,11 @@ void test_exit_netlink(void);
 void esp_test_cmd_event(u32 cmd_type, char *reply_info);
 void esp_test_init(struct esp_pub *epub);
 #endif
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+#define del_timer timer_delete
+#define del_timer_sync timer_delete_sync
+#define from_timer timer_container_of
+#endif
+
 #endif /* _ESP_PUB_H_ */
