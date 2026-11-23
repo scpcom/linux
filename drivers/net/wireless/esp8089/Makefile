@@ -84,6 +84,8 @@ OBJS = esp_debug.o sdio_sif_esp.o spi_sif_esp.o esp_io.o \
     esp_file.o esp_main.o esp_sip.o esp_ext.o esp_ctrl.o \
     esp_mac80211.o esp_debug.o esp_utils.o esp_pm.o testmode.o
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 all: config_check modules
 
 MODULE := $(MODNAME).ko
