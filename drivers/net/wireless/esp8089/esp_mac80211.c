@@ -551,7 +551,11 @@ static void init_beacon_timer(struct ieee80211_vif *vif)
 */
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 29))
-static int esp_op_config(struct ieee80211_hw *hw, u32 changed)
+static int esp_op_config(struct ieee80211_hw *hw,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+		int radio_idx,
+#endif
+		u32 changed)
 #else
 static int esp_op_config(struct ieee80211_hw *hw, struct ieee80211_conf *conf)
 #endif
@@ -1036,7 +1040,11 @@ static void esp_op_get_tkip_seq(struct ieee80211_hw *hw, u8 hw_key_idx,
 }
 #endif
 
-static int esp_op_set_rts_threshold(struct ieee80211_hw *hw, u32 value)
+static int esp_op_set_rts_threshold(struct ieee80211_hw *hw,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+		int radio_idx,
+#endif
+		u32 value)
 {
         ESP_IEEE80211_DBG(ESP_DBG_TRACE, "%s enter \n", __func__);
 
