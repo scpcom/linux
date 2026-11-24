@@ -14,6 +14,7 @@
 #include <linux/if_ether.h>
 #include <linux/ieee80211.h>
 #include <linux/semaphore.h>
+#include <linux/version.h>
 #include "aic_bsp_driver.h"
 
 #define AICBSP_SDIO_NAME                "aicbsp_sdio"
@@ -73,5 +74,11 @@ int aicwf_bustx_thread(void *data);
 int aicwf_busrx_thread(void *data);
 int aicwf_process_rxframes(struct aicwf_rx_priv *rx_priv);
 #endif /* AICWF_SDIO_SUPPORT */
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+#define del_timer timer_delete
+#define del_timer_sync timer_delete_sync
+#define from_timer timer_container_of
+#endif
 
 #endif /*_AICWF_SDMMC_H_*/

@@ -19,6 +19,7 @@
 #include "aicwf_txrxif.h"
 #include "aicwf_sdio.h"
 #include "sdio_host.h"
+#include "rwnx_compat.h"
 #include "rwnx_defs.h"
 #include "rwnx_platform.h"
 #ifdef CONFIG_INGENIC_T20
