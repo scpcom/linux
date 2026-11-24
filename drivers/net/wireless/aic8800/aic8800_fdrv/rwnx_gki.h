@@ -44,8 +44,13 @@ int rwnx_call_usermodehelper(const char *path, char **argv, char **envp, int wai
 
 #else
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+#define rwnx_cfg80211_rx_spurious_frame(d, a, g)           cfg80211_rx_spurious_frame(d, a, -1, g)
+#define rwnx_cfg80211_rx_unexpected_4addr_frame(d, a, g)   cfg80211_rx_unexpected_4addr_frame(d, a, -1, g)
+#else
 #define rwnx_cfg80211_rx_spurious_frame           cfg80211_rx_spurious_frame
 #define rwnx_cfg80211_rx_unexpected_4addr_frame   cfg80211_rx_unexpected_4addr_frame
+#endif
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0))
 #define rwnx_cfg80211_notify_new_peer_candidate   cfg80211_notify_new_peer_candidate
