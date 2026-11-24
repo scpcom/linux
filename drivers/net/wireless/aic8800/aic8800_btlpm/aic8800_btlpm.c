@@ -757,7 +757,7 @@ static int __init bluesleep_probe(struct platform_device *pdev)
 {
 	struct device_node *np = pdev->dev.of_node;
 	struct device *dev = &pdev->dev;
-	enum of_gpio_flags config;
+	struct gpio_desc *desc;
 	int ret, uart_index;
 	u32 val;
 
@@ -766,7 +766,16 @@ static int __init bluesleep_probe(struct platform_device *pdev)
 	if (!bsi)
 		return -ENOMEM;
 
-	bsi->host_wake = of_get_named_gpio_flags(np, "bt_hostwake", 0, &config);
+	desc = devm_gpiod_get_index_optional(dev,
+					     "bt_hostwake", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		bsi->host_wake = -1;
+	else
+		bsi->host_wake = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(bsi->host_wake)) {
 		BT_ERR("get gpio bt_hostwake failed\n");
 		ret = -EINVAL;
@@ -774,7 +783,8 @@ static int __init bluesleep_probe(struct platform_device *pdev)
 	}
 
 	/* set host_wake_assert */
-	bsi->host_wake_assert = (config == OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+	bsi->host_wake_assert = (gpiod_is_active_low(desc)) ? 0 : 1;
+	gpiod_put(desc);
 	BT_DBG("bt_hostwake gpio=%d assert=%d\n", bsi->host_wake, bsi->host_wake_assert);
 
 	if (assert_level != -1) {
@@ -782,7 +792,7 @@ static int __init bluesleep_probe(struct platform_device *pdev)
 		BT_DBG("override host_wake assert to %d", bsi->host_wake_assert);
 	}
 
-	ret = devm_gpio_request(dev, bsi->host_wake, "bt_hostwake");
+	ret = devm_gpio_request_one(dev, bsi->host_wake, GPIOF_IN, "bt_hostwake");
 	if (ret < 0) {
 		BT_ERR("can't request bt_hostwake gpio %d\n",
 			bsi->host_wake);
@@ -817,27 +827,38 @@ static int __init bluesleep_probe(struct platform_device *pdev)
 		bsi->wakeup_enable = 1;
 	}
 
-	bsi->ext_wake = of_get_named_gpio_flags(np, "bt_wake", 0, &config);
+	desc = devm_gpiod_get_index_optional(dev,
+					     "bt_wake", 0, GPIOD_ASIS);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		bsi->ext_wake = -1;
+	else
+		bsi->ext_wake = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(bsi->ext_wake)) {
 		BT_ERR("get gpio bt_wake failed\n");
 		ret = -EINVAL;
 		goto err2;
 	}
 
-	ret = devm_gpio_request(dev, bsi->ext_wake, "bt_wake");
-	if (ret < 0) {
-		BT_ERR("can't request bt_wake gpio %d\n",
-			bsi->ext_wake);
-		goto err2;
-	}
-
 	/* set ext_wake_assert */
-	bsi->ext_wake_assert = (config == OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+	bsi->ext_wake_assert = (gpiod_is_active_low(desc)) ? 0 : 1;
+	gpiod_put(desc);
 	BT_DBG("bt_wake gpio=%d assert=%d\n", bsi->ext_wake, bsi->ext_wake_assert);
 
 	if (assert_level != -1) {
 		bsi->ext_wake_assert = (assert_level & 0x01) > 0;
 		BT_DBG("override ext_wake assert to %d", bsi->ext_wake_assert);
+	}
+
+	ret = devm_gpio_request_one(dev, bsi->ext_wake,
+			bsi->ext_wake_assert ? GPIOF_OUT_INIT_HIGH : GPIOF_OUT_INIT_LOW, "bt_wake");
+	if (ret < 0) {
+		BT_ERR("can't request bt_wake gpio %d\n",
+			bsi->ext_wake);
+		goto err2;
 	}
 
 	/* 1.set bt_wake as output and the level is assert, assert bt wake */
