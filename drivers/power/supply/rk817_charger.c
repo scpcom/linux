@@ -996,8 +996,9 @@ static int rk817_charge_init_dc(struct rk817_charger *charge)
 	if (!charge->pdata->support_dc_det)
 		return 0;
 
-	ret = devm_gpio_request(charge->dev,
+	ret = devm_gpio_request_one(charge->dev,
 				charge->pdata->dc_det_pin,
+				GPIOF_IN,
 				"rk817_dc_det");
 	if (ret < 0) {
 		dev_err(charge->dev, "failed to request gpio %d\n",
@@ -1012,8 +1013,9 @@ static int rk817_charge_init_dc(struct rk817_charger *charge)
 	}
 
 	if (charge->pdata->chg_led_pin) {
-		ret = devm_gpio_request(charge->dev,
+		ret = devm_gpio_request_one(charge->dev,
 					charge->pdata->chg_led_pin,
+					charge->pdata->chg_led_on ? GPIOF_OUT_INIT_HIGH : GPIOF_OUT_INIT_LOW,
 					"rk817_chg_led");
 		if (ret < 0)
 			dev_err(charge->dev, "failed to request gpio %d\n",
@@ -1402,7 +1404,7 @@ static int rk817_charge_get_otg5v_regulator(struct rk817_charger *charge)
 static int rk817_charge_parse_dt(struct rk817_charger *charge)
 {
 	struct charger_platform_data *pdata;
-	enum of_gpio_flags flags;
+	struct gpio_desc *desc;
 	struct device *dev = charge->dev;
 	struct device_node *np = charge->dev->of_node;
 	int ret;
@@ -1489,12 +1491,21 @@ static int rk817_charge_parse_dt(struct rk817_charger *charge)
 		DBG("not support dc\n");
 	} else {
 		pdata->support_dc_det = true;
-		pdata->dc_det_pin = of_get_named_gpio_flags(np, "dc_det_gpio",
-							    0, &flags);
+		desc = devm_gpiod_get_index_optional(dev,
+						     "dc_det", 0, GPIOD_ASIS);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			pdata->dc_det_pin = -1;
+		else
+			pdata->dc_det_pin = desc_to_gpio(desc);
+
 		if (gpio_is_valid(pdata->dc_det_pin)) {
 			DBG("support dc\n");
-			pdata->dc_det_level = (flags & OF_GPIO_ACTIVE_LOW) ?
+			pdata->dc_det_level = (gpiod_is_active_low(desc)) ?
 					       0 : 1;
+			gpiod_put(desc);
 		} else {
 			dev_err(dev, "invalid dc det gpio!\n");
 			return -EINVAL;
@@ -1503,13 +1514,21 @@ static int rk817_charge_parse_dt(struct rk817_charger *charge)
 			DBG("not support charge led\n");
 			pdata->chg_led_pin = 0;
 		} else {
-			pdata->chg_led_pin = of_get_named_gpio_flags(np,
-							"chg_led_gpio",
-							0, &flags);
+			desc = devm_gpiod_get_index_optional(dev,
+							     "chg_led", 0, GPIOD_ASIS);
+
+			if (IS_ERR(desc))
+				desc = NULL;
+			if (!desc)
+				pdata->chg_led_pin = -1;
+			else
+				pdata->chg_led_pin = desc_to_gpio(desc);
+
 			if (gpio_is_valid(pdata->chg_led_pin)) {
 				DBG("support charge led\n");
 				pdata->chg_led_on =
-					(flags & OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+					(gpiod_is_active_low(desc)) ? 0 : 1;
+				gpiod_put(desc);
 			}
 		}
 	}
