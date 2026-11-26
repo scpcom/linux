@@ -34,12 +34,20 @@ static void gator_hrtimer_online(void)
         return;
 
     per_cpu(hrtimer_is_active, cpu) = 1;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0)
+    hrtimer_setup(hrtimer, gator_hrtimer_notify, CLOCK_MONOTONIC, HRTIMER_MODE_ABS);
+#else
     hrtimer_init(hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_ABS);
     hrtimer->function = gator_hrtimer_notify;
+#endif
 #ifdef CONFIG_PREEMPT_RT_BASE
     hrtimer->irqsafe = 1;
 #endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,18,0)
+    per_cpu(hrtimer_expire, cpu) = ktime_add(hrtimer_cb_get_time(hrtimer), profiling_interval);
+#else
     per_cpu(hrtimer_expire, cpu) = ktime_add(hrtimer->base->get_time(), profiling_interval);
+#endif
     hrtimer_start(hrtimer, per_cpu(hrtimer_expire, cpu), HRTIMER_MODE_ABS_PINNED);
 }
 
