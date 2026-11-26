@@ -640,7 +640,8 @@ static int joypad_amux_setup(struct device *dev, struct joypad *joypad)
 {
 	struct analog_mux *amux;
 	enum iio_chan_type type;
-	enum of_gpio_flags flags;
+	struct gpio_desc *desc;
+	bool active_level;
 	int ret;
 
 	/* analog mux control struct init */
@@ -667,10 +668,20 @@ static int joypad_amux_setup(struct device *dev, struct joypad *joypad)
 		return -EINVAL;
 	}
 
-	amux->sel_a_gpio = of_get_named_gpio_flags(dev->of_node,
-				"amux-a-gpios", 0, &flags);
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(dev->of_node), "amux-a", 0, GPIOD_ASIS, "amux-a");
+
+	if (IS_ERR(desc))
+			desc = NULL;
+	if (!desc)
+		amux->sel_a_gpio = -1;
+	else
+		amux->sel_a_gpio = desc_to_gpio(desc);
+
 	if (gpio_is_valid(amux->sel_a_gpio)) {
-		ret = devm_gpio_request(dev, amux->sel_a_gpio, "amux-sel-a");
+		active_level = (gpiod_is_active_low(desc)) ? 0 : 1;
+		gpiod_put(desc);
+		ret = devm_gpio_request_one(dev, amux->sel_a_gpio,
+				active_level ? GPIOF_OUT_INIT_HIGH : GPIOF_OUT_INIT_LOW, "amux-sel-a");
 		if (ret < 0) {
 			dev_err(dev, "%s : failed to request amux-sel-a %d\n",
 				__func__, amux->sel_a_gpio);
@@ -681,10 +692,20 @@ static int joypad_amux_setup(struct device *dev, struct joypad *joypad)
 			goto err_out;
 	}
 
-	amux->sel_b_gpio = of_get_named_gpio_flags(dev->of_node,
-				"amux-b-gpios", 0, &flags);
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(dev->of_node), "amux-b", 0, GPIOD_ASIS, "amux-b");
+
+	if (IS_ERR(desc))
+			desc = NULL;
+	if (!desc)
+		amux->sel_b_gpio = -1;
+	else
+		amux->sel_b_gpio = desc_to_gpio(desc);
+
 	if (gpio_is_valid(amux->sel_b_gpio)) {
-		ret = devm_gpio_request(dev, amux->sel_b_gpio, "amux-sel-b");
+		active_level = (gpiod_is_active_low(desc)) ? 0 : 1;
+		gpiod_put(desc);
+		ret = devm_gpio_request_one(dev, amux->sel_b_gpio,
+				active_level ? GPIOF_OUT_INIT_HIGH : GPIOF_OUT_INIT_LOW, "amux-sel-b");
 		if (ret < 0) {
 			dev_err(dev, "%s : failed to request amux-sel-b %d\n",
 				__func__, amux->sel_b_gpio);
@@ -695,10 +716,20 @@ static int joypad_amux_setup(struct device *dev, struct joypad *joypad)
 			goto err_out;
 	}
 
-	amux->en_gpio = of_get_named_gpio_flags(dev->of_node,
-				"amux-en-gpios", 0, &flags);
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(dev->of_node), "amux-en", 0, GPIOD_ASIS, "amux-en");
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		amux->en_gpio = -1;
+	else
+		amux->en_gpio = desc_to_gpio(desc);
+
 	if (gpio_is_valid(amux->en_gpio)) {
-		ret = devm_gpio_request(dev, amux->en_gpio, "amux-en");
+		active_level = (gpiod_is_active_low(desc)) ? 0 : 1;
+		gpiod_put(desc);
+		ret = devm_gpio_request_one(dev, amux->en_gpio,
+				active_level ? GPIOF_OUT_INIT_HIGH : GPIOF_OUT_INIT_LOW, "amux-en");
 		if (ret < 0) {
 			dev_err(dev, "%s : failed to request amux-en %d\n",
 				__func__, amux->en_gpio);
@@ -814,11 +845,19 @@ static int joypad_gpio_setup(struct device *dev, struct joypad *joypad)
 
 	nbtn = 0;
 	for_each_child_of_node(node, pp) {
-		enum of_gpio_flags flags;
+		struct gpio_desc *desc;
 		struct bt_gpio *gpio = &joypad->gpios[nbtn++];
 		int error;
 
-		gpio->num = of_get_gpio_flags(pp, 0, &flags);
+		desc = fwnode_gpiod_get_index(of_fwnode_handle(pp), NULL, 0, GPIOD_ASIS, NULL);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio->num = -1;
+		else
+			gpio->num = desc_to_gpio(desc);
+
 		if (gpio->num < 0) {
 			error = gpio->num;
 			dev_err(dev, "Failed to get gpio flags, error: %d\n",
@@ -827,7 +866,8 @@ static int joypad_gpio_setup(struct device *dev, struct joypad *joypad)
 		}
 
 		/* gpio active level(key press level) */
-		gpio->active_level = (flags & OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+		gpio->active_level = (gpiod_is_active_low(desc)) ? 0 : 1;
+		gpiod_put(desc);
 
 		gpio->label = of_get_property(pp, "label", NULL);
 
