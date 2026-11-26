@@ -350,16 +350,16 @@ static void mdais_parse_daifmt(struct device_node *node, struct rk_dai *dais,
 
 		switch ((!cmst[i] << 4) + !fmst[i]) {
 		case 0x11:
-			format |= SND_SOC_DAIFMT_CBM_CFM;
+			format |= SND_SOC_DAIFMT_CBP_CFP;
 			break;
 		case 0x10:
-			format |= SND_SOC_DAIFMT_CBM_CFS;
+			format |= SND_SOC_DAIFMT_CBP_CFC;
 			break;
 		case 0x01:
-			format |= SND_SOC_DAIFMT_CBS_CFM;
+			format |= SND_SOC_DAIFMT_CBC_CFP;
 			break;
 		default:
-			format |= SND_SOC_DAIFMT_CBS_CFS;
+			format |= SND_SOC_DAIFMT_CBC_CFC;
 			break;
 		}
 
@@ -514,10 +514,10 @@ static int rockchip_mdais_probe(struct platform_device *pdev)
 		i2s0_fmt &= SND_SOC_DAIFMT_MASTER_MASK;
 		i2s1_fmt &= SND_SOC_DAIFMT_MASTER_MASK;
 
-		if ((i2s0_fmt == SND_SOC_DAIFMT_CBS_CFS &&
-		     i2s1_fmt == SND_SOC_DAIFMT_CBM_CFM) ||
-		    (i2s0_fmt == SND_SOC_DAIFMT_CBM_CFM &&
-		     i2s1_fmt == SND_SOC_DAIFMT_CBS_CFS)) {
+		if ((i2s0_fmt == SND_SOC_DAIFMT_CBC_CFC &&
+		     i2s1_fmt == SND_SOC_DAIFMT_CBP_CFP) ||
+		    (i2s0_fmt == SND_SOC_DAIFMT_CBP_CFP &&
+		     i2s1_fmt == SND_SOC_DAIFMT_CBC_CFC)) {
 			grf = syscon_regmap_lookup_by_phandle(np,
 							      "rockchip,grf");
 			if (IS_ERR(grf))
