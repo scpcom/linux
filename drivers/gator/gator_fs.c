@@ -14,6 +14,9 @@
 #include <linux/module.h>
 #include <linux/version.h>
 #include <linux/fs.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,18,0)
+#include <linux/fs_context.h>
+#endif
 #include <linux/pagemap.h>
 #include <linux/uaccess.h>
 
@@ -329,7 +332,11 @@ struct dentry *gatorfs_mkdir(struct super_block *sb,
     return dentry;
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,18,0)
+static int gatorfs_fill_super(struct super_block *sb, struct fs_context *fc)
+#else
 static int gatorfs_fill_super(struct super_block *sb, void *data, int silent)
+#endif
 {
     struct inode *root_inode;
     struct dentry *root_dentry;
@@ -359,16 +366,52 @@ static int gatorfs_fill_super(struct super_block *sb, void *data, int silent)
     return 0;
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,18,0)
+/*
+ * gatorfs_get_tree()
+ *
+ *     Mount a new (private) instance of gatorfs.  PTYs created in this
+ *     instance are independent of the PTYs in other gatorfs instances.
+ */
+static int gatorfs_get_tree(struct fs_context *fc)
+{
+	return get_tree_nodev(fc, gatorfs_fill_super);
+}
+
+static void gatorfs_free_fc(struct fs_context *fc)
+{
+	//
+}
+
+static const struct fs_context_operations gatorfs_context_ops = {
+	.free		= gatorfs_free_fc,
+	.get_tree	= gatorfs_get_tree,
+};
+
+/*
+ * Set up the filesystem mount context.
+ */
+static int gatorfs_init_fs_context(struct fs_context *fc)
+{
+	fc->ops = &gatorfs_context_ops;
+	return 0;
+}
+#else
 static struct dentry *gatorfs_mount(struct file_system_type *fs_type,
                     int flags, const char *dev_name, void *data)
 {
     return mount_nodev(fs_type, flags, data, gatorfs_fill_super);
 }
+#endif
 
 static struct file_system_type gatorfs_type = {
     .owner = THIS_MODULE,
     .name = "gatorfs",
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,18,0)
+    .init_fs_context = gatorfs_init_fs_context,
+#else
     .mount = gatorfs_mount,
+#endif
 
     .kill_sb = kill_litter_super,
 };
