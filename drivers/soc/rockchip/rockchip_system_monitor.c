@@ -10,7 +10,7 @@
 #include <linux/cpufreq.h>
 #include <linux/devfreq.h>
 #include <linux/device.h>
-#include <linux/fb.h>
+#include <linux/backlight.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
 #include <linux/notifier.h>
@@ -1611,31 +1611,44 @@ static struct notifier_block rockchip_monitor_reboot_nb = {
 	.notifier_call = rockchip_monitor_reboot_notifier,
 };
 
-static int rockchip_monitor_fb_notifier(struct notifier_block *nb,
-					unsigned long action, void *ptr)
+static int rockchip_monitor_bl_update_status(struct backlight_device *bl)
 {
-	struct fb_event *event = ptr;
-
-	if (action != FB_EVENT_BLANK)
-		return NOTIFY_OK;
-
-	switch (*((int *)event->data)) {
-	case FB_BLANK_UNBLANK:
+	if (!backlight_is_blank(bl))
 		rockchip_clear_system_status(SYS_STATUS_SUSPEND);
-		break;
-	case FB_BLANK_POWERDOWN:
+	else
 		rockchip_set_system_status(SYS_STATUS_SUSPEND);
-		break;
-	default:
-		break;
-	}
 
-	return NOTIFY_OK;
+	return 0;
 }
 
-static struct notifier_block rockchip_monitor_fb_nb = {
-	.notifier_call = rockchip_monitor_fb_notifier,
+static const struct backlight_ops rockchip_monitor_bl_ops = {
+	.options = BL_CORE_SUSPENDRESUME,
+	.update_status = rockchip_monitor_bl_update_status,
 };
+
+
+static struct backlight_device *rockchip_monitor_bl_register(struct device *dev, void *data)
+{
+	struct backlight_device *bd;
+	struct backlight_properties props;
+	char name[64];
+
+	memset(&props, 0, sizeof(props));
+	props.type = BACKLIGHT_RAW;
+	props.max_brightness = FB_BACKLIGHT_LEVELS - 1;
+
+	snprintf(name, sizeof(name), "rockchip_monitor-%s", dev_name(dev));
+
+	bd = devm_backlight_device_register(dev, name, dev, data, &rockchip_monitor_bl_ops, &props);
+	if (IS_ERR(bd))
+		return bd;
+
+	bd->props.brightness = bd->props.max_brightness;
+	bd->props.power = BACKLIGHT_POWER_ON;
+	backlight_update_status(bd);
+
+	return bd;
+}
 
 static int rockchip_eink_devfs_notifier(struct notifier_block *nb,
 					unsigned long action, void *ptr)
@@ -1721,8 +1734,8 @@ static int rockchip_system_monitor_probe(struct platform_device *pdev)
 
 	register_reboot_notifier(&rockchip_monitor_reboot_nb);
 
-	if (fb_register_client(&rockchip_monitor_fb_nb))
-		dev_err(dev, "failed to register fb nb\n");
+	if (IS_ERR(rockchip_monitor_bl_register(dev, system_monitor)))
+		dev_err(dev, "failed to register bl dev\n");
 
 	ebc_register_notifier(&rockchip_monitor_ebc_nb);
 
