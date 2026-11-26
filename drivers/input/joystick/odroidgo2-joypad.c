@@ -600,11 +600,19 @@ static int joypad_gpio_setup(struct device *dev, struct joypad *joypad)
 
 	nbtn = 0;
 	for_each_child_of_node(node, pp) {
-		enum of_gpio_flags flags;
+		struct gpio_desc *desc;
 		struct bt_gpio *gpio = &joypad->gpios[nbtn++];
 		int error;
 
-		gpio->num = of_get_gpio_flags(pp, 0, &flags);
+		desc = fwnode_gpiod_get_index(of_fwnode_handle(pp), NULL, 0, GPIOD_ASIS, NULL);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio->num = -1;
+		else
+			gpio->num = desc_to_gpio(desc);
+
 		if (gpio->num < 0) {
 			error = gpio->num;
 			dev_err(dev, "Failed to get gpio flags, error: %d\n",
@@ -613,7 +621,8 @@ static int joypad_gpio_setup(struct device *dev, struct joypad *joypad)
 		}
 
 		/* gpio active level(key press level) */
-		gpio->active_level = (flags & OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+		gpio->active_level = (gpiod_is_active_low(desc)) ? 0 : 1;
+		gpiod_put(desc);
 
 		gpio->label = of_get_property(pp, "label", NULL);
 
