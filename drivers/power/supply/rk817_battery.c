@@ -1701,7 +1701,7 @@ static void rk817_bat_rsoc_init(struct rk817_battery_device *battery)
 static void rk817_bat_caltimer_isr(struct timer_list *t)
 {
 	struct rk817_battery_device *battery =
-		from_timer(battery, t, caltimer);
+		timer_container_of(battery, t, caltimer);
 
 	mod_timer(&battery->caltimer, jiffies + MINUTE(8) * HZ);
 	queue_delayed_work(battery->bat_monitor_wq,
