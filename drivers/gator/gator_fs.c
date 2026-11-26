@@ -12,6 +12,7 @@
 
 #include <linux/init.h>
 #include <linux/module.h>
+#include <linux/version.h>
 #include <linux/fs.h>
 #include <linux/pagemap.h>
 #include <linux/uaccess.h>
@@ -26,6 +27,10 @@
 #   define PAGE_CACHE_ALIGN(addr)   (((addr)+PAGE_CACHE_SIZE-1)&PAGE_CACHE_MASK)
 #   define page_cache_get(page)     get_page(page)
 #   define page_cache_release(page) put_page(page)
+#endif
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,18,0)
+#define generic_delete_inode inode_just_drop
 #endif
 
 
