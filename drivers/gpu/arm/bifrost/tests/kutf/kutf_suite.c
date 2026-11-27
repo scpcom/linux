@@ -1210,6 +1210,8 @@ static void __exit exit_kutf_core(void)
 }
 #endif	/* defined(CONFIG_DEBUG_FS) */
 
+MODULE_AUTHOR("ARM Ltd.");
+MODULE_DESCRIPTION("ARM Mali bifrost KUTF");
 MODULE_LICENSE("GPL");
 
 module_init(init_kutf_core);
