@@ -81,4 +81,6 @@ static int juno_setup_opps(void)
 }
 
 module_init(juno_setup_opps);
+MODULE_AUTHOR("ARM Ltd.");
+MODULE_DESCRIPTION("ARM juno Mali opp");
 MODULE_LICENSE("GPL");
