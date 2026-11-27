@@ -4979,6 +4979,8 @@ module_exit(kbase_driver_exit);
 
 #endif /* CONFIG_OF */
 
+MODULE_AUTHOR("ARM Ltd.");
+MODULE_DESCRIPTION("ARM Mali midgard");
 MODULE_LICENSE("GPL");
 MODULE_VERSION(MALI_RELEASE_NAME " (UK version " \
 		__stringify(BASE_UK_VERSION_MAJOR) "." \
