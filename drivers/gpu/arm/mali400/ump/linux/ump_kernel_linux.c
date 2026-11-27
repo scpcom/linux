@@ -564,6 +564,7 @@ module_exit(ump_cleanup_module);
 /* And some module informatio */
 MODULE_LICENSE(UMP_KERNEL_LINUX_LICENSE);
 MODULE_AUTHOR("ARM Ltd.");
+MODULE_DESCRIPTION("ARM UMP");
 MODULE_VERSION(SVN_REV_STRING);
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 16, 0)
 MODULE_SOFTDEP("pre: memory_group_manager");
