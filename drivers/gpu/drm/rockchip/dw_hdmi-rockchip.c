@@ -726,7 +726,7 @@ dw_hdmi_rockchip_select_output(struct drm_connector_state *conn_state,
 	}
 
 	if ((*eotf > HDMI_EOTF_TRADITIONAL_GAMMA_SDR &&
-	     conn_state->connector->hdr_sink_metadata.hdmi_type1.eotf &
+	     conn_state->connector->display_info.hdr_sink_metadata.hdmi_type1.eotf &
 	     BIT(*eotf)) || (hdmi->colorimetry ==
 	     RK_HDMI_COLORIMETRY_BT2020))
 		*enc_out_encoding = V4L2_YCBCR_ENC_BT2020;
