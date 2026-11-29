@@ -151,7 +151,7 @@ static void sha_reset(struct sha_t *sha)
 	for (i = 0; i < sizeof(sha->mlength); i++)
 		sha->mlength[i] = 0;
 
-	sha1_init(sha->mdigest);
+	sha1_init_raw(sha->mdigest);
 }
 
 static void sha_processblock(struct sha_t *sha)
