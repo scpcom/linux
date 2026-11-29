@@ -2324,7 +2324,7 @@ static void hdmi_config_drm_infoframe(struct dw_hdmi *hdmi,
 	hdmi_modb(hdmi, HDMI_FC_PACKET_TX_EN_DRM_DISABLE,
 		  HDMI_FC_PACKET_TX_EN_DRM_MASK, HDMI_FC_PACKET_TX_EN);
 
-	if (!hdmi->connector.hdr_sink_metadata.hdmi_type1.eotf) {
+	if (!hdmi->connector.display_info.hdr_sink_metadata.hdmi_type1.eotf) {
 		DRM_DEBUG("No need to set HDR metadata in infoframe\n");
 		return;
 	}
@@ -2337,7 +2337,7 @@ static void hdmi_config_drm_infoframe(struct dw_hdmi *hdmi,
 	hdr_metadata = (struct hdr_output_metadata *)
 		conn_state->hdr_output_metadata->data;
 
-	if (!(hdmi->connector.hdr_sink_metadata.hdmi_type1.eotf &
+	if (!(hdmi->connector.display_info.hdr_sink_metadata.hdmi_type1.eotf &
 	    BIT(hdr_metadata->hdmi_metadata_type1.eotf))) {
 		DRM_ERROR("Not support EOTF %d\n",
 			  hdr_metadata->hdmi_metadata_type1.eotf);
@@ -2971,7 +2971,7 @@ dw_hdmi_update_hdr_property(struct drm_connector *connector)
 					    connector);
 	void *data = hdmi->plat_data->phy_data;
 	const struct hdr_static_metadata *metadata =
-		&connector->hdr_sink_metadata.hdmi_type1;
+		&connector->display_info.hdr_sink_metadata.hdmi_type1;
 	size_t size = sizeof(*metadata);
 	struct drm_property *property;
 	struct drm_property_blob *blob;
@@ -2997,7 +2997,7 @@ static int dw_hdmi_connector_get_modes(struct drm_connector *connector)
 	struct dw_hdmi *hdmi = container_of(connector, struct dw_hdmi,
 					     connector);
 	struct hdr_static_metadata *metedata =
-			&connector->hdr_sink_metadata.hdmi_type1;
+			&connector->display_info.hdr_sink_metadata.hdmi_type1;
 	const struct drm_edid *drm_edid;
 	struct drm_display_mode *mode;
 	struct drm_display_info *info = &connector->display_info;
