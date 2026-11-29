@@ -19,7 +19,7 @@
 #include <linux/i2c.h>
 #include <linux/module.h>
 
-#include "../panel/panel-simple.h"
+#define panel_simple_loader_protect(p) {}
 
 #include "rockchip_drm_debugfs.h"
 
