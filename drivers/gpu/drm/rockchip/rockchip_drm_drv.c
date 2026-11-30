@@ -863,7 +863,6 @@ static int rockchip_drm_gem_end_cpu_access_partial(
 }
 
 static const struct dma_buf_ops rockchip_drm_gem_prime_dmabuf_ops = {
-	.cache_sgt_mapping = true,
 	.attach = drm_gem_map_attach,
 	.detach = drm_gem_map_detach,
 	.map_dma_buf = drm_gem_map_dma_buf,
