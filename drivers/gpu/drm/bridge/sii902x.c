@@ -188,6 +188,7 @@ struct sii902x {
 	struct gpio_desc *reset_gpio;
 	struct gpio_desc *enable_gpio;
 	struct i2c_mux_core *i2cmux;
+	bool sink_is_hdmi;
 	u32 bus_width;
 
 	/*
@@ -420,7 +421,7 @@ static void sii902x_bridge_atomic_enable(struct drm_bridge *bridge,
 	u8 output_mode = SII902X_SYS_CTRL_OUTPUT_DVI;
 
 	connector = drm_atomic_get_new_connector_for_encoder(state, bridge->encoder);
-	if (connector && connector->display_info.is_hdmi)
+	if (connector && (connector->display_info.is_hdmi || sii902x->sink_is_hdmi))
 		output_mode = SII902X_SYS_CTRL_OUTPUT_HDMI;
 
 	mutex_lock(&sii902x->mutex);
