@@ -20,6 +20,7 @@
 #define __G2D_DRIVER_H
 
 #include <linux/types.h>
+#include <linux/fs.h>
 #include <linux/ioctl.h>
 
 
