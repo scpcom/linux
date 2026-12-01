@@ -7069,6 +7069,7 @@ static int vop2_win_init(struct vop2 *vop2)
 	struct drm_prop_enum_list *plane_name_list;
 	struct vop2_win *win;
 	struct vop2_layer *layer;
+	char win_name[DRM_PROP_NAME_LEN - 4];
 	char name[DRM_PROP_NAME_LEN];
 	unsigned int num_wins = 0;
 	uint8_t plane_id = 0;
@@ -7134,8 +7135,8 @@ static int vop2_win_init(struct vop2 *vop2)
 			area->area_id = j + 1;
 			area->plane_id = plane_id++;
 			area->layer_sel_id = -1;
-			snprintf(name, min(sizeof(name), strlen(win->name)), "%s", win->name);
-			snprintf(name, sizeof(name), "%s%d", name, area->area_id);
+			snprintf(win_name, min(sizeof(win_name), strlen(win->name)), "%s", win->name);
+			snprintf(name, sizeof(name), "%s%hhu", win_name, area->area_id);
 			area->name = devm_kstrdup(vop2->dev, name, GFP_KERNEL);
 			num_wins++;
 		}
