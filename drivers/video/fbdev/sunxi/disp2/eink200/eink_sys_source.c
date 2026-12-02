@@ -277,7 +277,7 @@ int eink_sys_gpio_set_value(u32 p_handler, u32 value_to_gpio,
 			    const char *gpio_name)
 {
 	if (p_handler)
-		__gpio_set_value(p_handler, value_to_gpio);
+		gpiod_set_raw_value(gpio_to_desc(p_handler), value_to_gpio);
 	else
 		pr_warn("EINK_SET_GPIO, hdl is NULL\n");
 
@@ -292,7 +292,6 @@ int eink_sys_script_get_item(char *main_name, char *sub_name, int value[],
 	u32 len = 0;
 	struct device_node *node;
 	int ret = 0;
-	enum of_gpio_flags flags;
 
 	len = sprintf(compat, "allwinner,sunxi-%s", main_name);
 	if (len > 32)
@@ -322,19 +321,28 @@ int eink_sys_script_get_item(char *main_name, char *sub_name, int value[],
 		}
 	} else if (type == 3) {
 		int gpio;
+		struct gpio_desc *desc;
 		struct eink_gpio_cfg *gpio_info = (struct eink_gpio_cfg *)value;
 
 		gpio_info->gpio = -1;
 		gpio_info->name[0] = '\0';
 
-		gpio =
-		    of_get_named_gpio_flags(node, sub_name, 0, &flags);
+		desc = fwnode_gpiod_get_index(of_fwnode_handle(node), sub_name, 0, GPIOD_ASIS, sub_name);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio = -1;
+		else
+			gpio = desc_to_gpio(desc);
+
 		if (!gpio_is_valid(gpio))
 			return -EINVAL;
 
 		gpio_info->gpio = gpio;
 		memcpy(gpio_info->name, sub_name, strlen(sub_name) + 1);
-		gpio_info->value = (flags == OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+		gpio_info->value = (gpiod_is_active_low(desc)) ? 0 : 1;
+		gpiod_put(desc);
 
 		EINK_DEBUG_MSG("%s.%s gpio=%d, value:%d\n", main_name, sub_name,
 						gpio_info->gpio, gpio_info->value);
