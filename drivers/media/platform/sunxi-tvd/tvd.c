@@ -202,7 +202,9 @@ static ssize_t tvd_dbg_dump_show(struct device *dev,
 {
 	struct tvd_dev *tvd_dev = (struct tvd_dev *)dev_get_drvdata(dev);
 	struct file *pfile;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
 	mm_segment_t old_fs;
+#endif
 	ssize_t bw;
 	dma_addr_t buf_dma_addr;
 	void *buf_addr;
@@ -232,15 +234,19 @@ static ssize_t tvd_dbg_dump_show(struct device *dev,
 	}
 	tvd_wrn("%s, open %s ok\n", __func__, tvd_dump_file_name);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
 	old_fs = get_fs();
 	set_fs(KERNEL_DS);
+#endif
 	bw = pfile->f_op->write(pfile, (const char *)buf_addr, TVD_DBG_DUMP_LEN,
 				&pfile->f_pos);
 
 	if (unlikely(bw != TVD_DBG_DUMP_LEN))
 		tvd_wrn("%s, write %s err at byte offset %llu\n", __func__,
 			tvd_dump_file_name, pfile->f_pos);
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
 	set_fs(old_fs);
+#endif
 	filp_close(pfile, NULL);
 	pfile = NULL;
 
