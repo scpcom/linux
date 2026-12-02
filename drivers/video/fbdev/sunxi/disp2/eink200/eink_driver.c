@@ -1006,3 +1006,4 @@ MODULE_DEVICE_TABLE(of, sunxi_eink_match);
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("liuli@allwinnertech.com");
 MODULE_DESCRIPTION("Sunxi Eink");
+MODULE_INFO(import_ns, "DMA_BUF");
