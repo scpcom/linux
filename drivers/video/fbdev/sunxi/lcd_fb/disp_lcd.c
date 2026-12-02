@@ -735,7 +735,7 @@ enum hrtimer_restart disp_lcd_timer_handle(struct hrtimer *timer)
 	struct disp_lcd_private_data *lcdp =
 	    container_of(timer, struct disp_lcd_private_data, timer);
 
-	hrtimer_forward(timer, timer->base->get_time(),
+	hrtimer_forward(timer, hrtimer_cb_get_time(timer),
 			ktime_set(0, 1000000000 / lcdp->panel_info.lcd_fps));
 	disp_lcd_vsync_handle((unsigned long)lcdp->spi_device);
 
@@ -912,8 +912,8 @@ static s32 disp_lcd_enable(struct lcd_fb_device *lcd)
 	}
 
 	if (lcdp->panel_info.lcd_fps && !lcdp->panel_info.lcd_dbi_te) {
-		hrtimer_init(&lcdp->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		lcdp->timer.function = disp_lcd_timer_handle;
+		hrtimer_setup(&lcdp->timer, disp_lcd_timer_handle,
+				CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 		hrtimer_start(
 		    &lcdp->timer,
 		    ktime_set(0, 1000000000 / lcdp->panel_info.lcd_fps),
