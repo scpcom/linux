@@ -293,7 +293,7 @@ EXPORT_SYMBOL_GPL(cci_unlock);
 int cci_dev_init_helper(struct i2c_driver *sensor_driver)
 {
 #ifdef USE_SPECIFIC_CCI
-	return sensor_driver->probe(NULL, NULL);
+	return sensor_driver->probe(NULL);
 #else
 	return i2c_add_driver(sensor_driver);
 #endif
