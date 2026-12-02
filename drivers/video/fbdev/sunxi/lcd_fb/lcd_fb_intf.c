@@ -159,19 +159,29 @@ int lcd_fb_script_get_item(char *main_name, char *sub_name, int value[],
 		}
 	} else if (type == 3) {
 		int gpio;
+		struct gpio_desc *desc;
 		struct disp_gpio_info *gpio_info = (struct disp_gpio_info *)value;
 
 		/* gpio is invalid by default */
 		gpio_info->gpio = -1;
 		gpio_info->name[0] = '\0';
 
-		gpio = of_get_named_gpio_flags(node, sub_name, 0, &flags);
+		desc = fwnode_gpiod_get_index(of_fwnode_handle(node), sub_name, 0, GPIOD_ASIS, sub_name);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio = -1;
+		else
+			gpio = desc_to_gpio(desc);
+
 		if (!gpio_is_valid(gpio))
 			return -EINVAL;
 
 		gpio_info->gpio = gpio;
 		memcpy(gpio_info->name, sub_name, strlen(sub_name) + 1);
-		gpio_info->value = (flags == OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+		gpio_info->value = (gpiod_is_active_low(desc)) ? 0 : 1;
+		gpiod_put(desc);
 		lcd_fb_inf("%s.%s gpio=%d, value:%d\n", main_name, sub_name,
 		      gpio_info->gpio, gpio_info->value);
 	}
@@ -290,7 +300,7 @@ int lcd_fb_gpio_set_direction(u32 p_handler, u32 direction,
 int lcd_fb_gpio_get_value(u32 p_handler, const char *gpio_name)
 {
 	if (p_handler)
-		return __gpio_get_value(p_handler);
+		return gpiod_get_raw_value(gpio_to_desc(p_handler));
 	lcd_fb_wrn("OSAL_GPIO_DevREAD_ONEPIN_DATA, hdl is NULL\n");
 
 	return -1;
@@ -300,7 +310,7 @@ int lcd_fb_gpio_set_value(u32 p_handler, u32 value_to_gpio,
 			    const char *gpio_name)
 {
 	if (p_handler)
-		__gpio_set_value(p_handler, value_to_gpio);
+		gpiod_set_raw_value(gpio_to_desc(p_handler), value_to_gpio);
 	else
 		lcd_fb_wrn("OSAL_GPIO_DevWRITE_ONEPIN_DATA, hdl is NULL\n");
 

@@ -1226,7 +1226,7 @@ s32 disp_lcd_gpio_set_value(struct lcd_fb_device *lcd, u32 io_index, u32 data)
 		return DIS_FAIL;
 	}
 
-	__gpio_set_value(gpio, data);
+	gpiod_set_raw_value(gpio_to_desc(gpio), data);
 
 	return DIS_SUCCESS;
 }
