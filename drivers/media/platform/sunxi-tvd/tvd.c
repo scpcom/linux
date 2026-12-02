@@ -1004,7 +1004,7 @@ static int vidioc_querycap(struct file *file, void *priv,
 
 	strcpy(cap->driver, "sunxi-tvd");
 	strcpy(cap->card, "sunxi-tvd");
-	strlcpy(cap->bus_info, dev->v4l2_dev.name, sizeof(cap->bus_info));
+	strscpy_pad(cap->bus_info, dev->v4l2_dev.name, sizeof(cap->bus_info));
 
 	cap->version = TVD_VERSION;
 	cap->capabilities =
@@ -1026,7 +1026,7 @@ static int vidioc_enum_fmt_vid_cap(struct file *file, void *priv,
 
 	fmt = &formats[f->index];
 
-	strlcpy(f->description, fmt->name, sizeof(f->description));
+	strscpy_pad(f->description, fmt->name, sizeof(f->description));
 	f->pixelformat = fmt->fourcc;
 	return 0;
 }
