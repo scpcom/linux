@@ -371,7 +371,6 @@ struct v4l2_subdev *cci_dev_remove_helper(struct i2c_client *client,
 	}
 	if (sd->entity.use_count > 0) {
 		sd->entity.use_count = 0;
-		sd->entity.stream_count = 0;
 		vin_err("%s is in using, cannot be removed!\n", sd->name);
 		v4l2_subdev_call(sd, core, s_power, PWR_OFF);
 	}
