@@ -21,6 +21,7 @@
 #include "../../disp/de/include.h"
 #include "sunxi_eink.h"
 #include <linux/reset.h>
+#include <linux/version.h>
 
 #if IS_ENABLED(CONFIG_TPS65185_VCOM)
 #include <linux/ebc.h>

@@ -1057,7 +1057,9 @@ void eink_save_current_img(char *buf, u32 width, u32 height)
 int eink_get_default_file_from_mem(__u8 *buf, char *file_name, __u32 length, loff_t pos)
 {
 	struct file *fp = NULL;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
 	mm_segment_t fs;
+#endif
 	__s32 read_len = 0;
 	ssize_t ret = 0;
 
