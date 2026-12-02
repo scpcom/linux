@@ -89,16 +89,13 @@ static void lcd_fb_shutdown(struct platform_device *pdev)
 	lcd_fb_wrn("Finish\n");
 }
 
-static int lcd_fb_remove(struct platform_device *pdev)
+static void lcd_fb_remove(struct platform_device *pdev)
 {
-	int ret = 0;
-
 	lcd_fb_shutdown(pdev);
 	fb_exit();
 	disp_exit_lcd();
 	sysfs_remove_group(&pdev->dev.kobj, &lcd_fb_attribute_group);
 	platform_set_drvdata(pdev, NULL);
-	return ret;
 }
 
 
