@@ -946,7 +946,7 @@ static int eink_class_init(void)
 		pr_err("eink cdev add major(%d) failed!\n", MAJOR(drvdata->devt));
 		return -1;
 	}
-	drvdata->pclass = class_create(THIS_MODULE, EINK_MODULE_NAME);
+	drvdata->pclass = class_create(EINK_MODULE_NAME);
 	if (IS_ERR(drvdata->pclass)) {
 		pr_err("eink create class error!\n");
 		ret = PTR_ERR(drvdata->pclass);
