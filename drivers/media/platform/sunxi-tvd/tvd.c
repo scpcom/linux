@@ -3533,10 +3533,21 @@ static int tvd_probe(struct platform_device *pdev)
 
 	for (i = 0; i < TVD_MAX_GPIO_NUM; i++) {
 		int gpio;
+		struct gpio_desc *desc;
 		snprintf(sub_name, sizeof(sub_name), "tvd_gpio%d", i);
-		gpio = of_get_named_gpio_flags(
-		    pdev->dev.of_node, sub_name, 0,
-		    (enum of_gpio_flags *)&tvd_gpio_config[i]);
+		desc = fwnode_gpiod_get_index(of_fwnode_handle(pdev->dev.of_node), sub_name, 0, GPIOD_ASIS, sub_name);
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			gpio = -1;
+		else
+			gpio = desc_to_gpio(desc);
+
+		tvd_gpio_config[i].gpio = gpio;
+		tvd_gpio_config[i].data = (gpio_is_valid(gpio) && gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
+
 		if (gpio_is_valid(gpio))
 			atomic_inc(&tvd_used_gpio_num);
 	}
