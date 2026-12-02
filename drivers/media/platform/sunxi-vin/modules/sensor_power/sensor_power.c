@@ -67,14 +67,23 @@ static int sensor_get_gpio_info(struct device_node *np, const char *name,
 			 int *gpio)
 {
 	int gnum;
-	enum of_gpio_flags gc;
+	struct gpio_desc *desc;
 
-	gnum = of_get_named_gpio_flags(np, name, 0, &gc);
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(np), name, 0, GPIOD_ASIS, name);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gnum = -1;
+	else
+		gnum = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(gnum)) {
 		*gpio = -1;
 		sensor_power_dbg("fetch %s from device_tree failed\n", name);
 		return -EINVAL;
 	}
+	gpiod_put(desc);
 	*gpio = gnum;
 	sensor_power_dbg("fetch %s gpio = %d\n", name, *gpio);
 	return 0;

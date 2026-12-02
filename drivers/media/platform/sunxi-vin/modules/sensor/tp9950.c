@@ -881,6 +881,7 @@ static int tp9950_sensor_det_init(struct i2c_client *client)
 {
 	int ret;
 	struct device_node *np = NULL;
+	struct gpio_desc *desc;
 
 	/* enable detect work queue */
 	INIT_DELAYED_WORK(&sensor_indetect.tp9950_work, sensor_det_work);
@@ -891,12 +892,33 @@ static int tp9950_sensor_det_init(struct i2c_client *client)
 		return -1;
 	}
 
-	sensor_indetect.detect_power.gpio = of_get_named_gpio_flags(
-	    np, "gpio_power", 0,
-	    (enum of_gpio_flags *)(&(sensor_indetect.detect_power)));
-	sensor_indetect.detect_gpio.gpio = of_get_named_gpio_flags(
-	    np, "gpio_detect", 0,
-	    (enum of_gpio_flags *)(&(sensor_indetect.detect_gpio)));
+	// Rename dts property "gpio_power" to "power-gpio"
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(np), "power", 0, GPIOD_ASIS, "power");
+
+	if (IS_ERR(desc))
+		desc = NULL;
+
+	if (desc) {
+		sensor_indetect.detect_power.gpio = desc_to_gpio(desc);
+		sensor_indetect.detect_power.data = (gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
+	} else {
+		sensor_indetect.detect_power.gpio = -1;
+	}
+
+	// Rename dts property "gpio_detect" to "detect-gpio"
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(np), "detect", 0, GPIOD_ASIS, "detect");
+
+	if (IS_ERR(desc))
+		desc = NULL;
+
+	if (desc) {
+		sensor_indetect.detect_gpio.gpio = desc_to_gpio(desc);
+		sensor_indetect.detect_gpio.data = (gpiod_is_active_low(desc)) ? 1 : 0;
+		gpiod_put(desc);
+	} else {
+		sensor_indetect.detect_gpio.gpio = -1;
+	}
 
 	if ((!gpio_is_valid(sensor_indetect.detect_power.gpio) ||
 	     sensor_indetect.detect_power.gpio < 0) &&
