@@ -246,11 +246,15 @@ long sensor_compat_ioctl32(struct v4l2_subdev *sd,
 	if (compatible_arg)
 		err = native_ioctl(sd, cmd, up);
 	else {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
 		mm_segment_t old_fs = get_fs();
 
 		set_fs(KERNEL_DS);
+#endif
 		err = native_ioctl(sd, cmd, &karg);
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
 		set_fs(old_fs);
+#endif
 	}
 
 	switch (cmd) {
