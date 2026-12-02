@@ -2545,6 +2545,7 @@ s32 disp_lcd_gpio_set_direction(struct disp_device *lcd, u32 io_index,
 	struct disp_lcd_private_data *lcdp = disp_lcd_get_priv(lcd);
 	char gpio_name[20];
 	struct device_node *node = g_disp_drv.node;
+	struct gpio_desc *desc;
 
 	if ((lcd == NULL) || (lcdp == NULL)) {
 		DE_WRN("NULL hdl!\n");
@@ -2553,7 +2554,15 @@ s32 disp_lcd_gpio_set_direction(struct disp_device *lcd, u32 io_index,
 
 	sprintf(gpio_name, "lcd_gpio_%d", io_index);
 
-	gpio = of_get_named_gpio(node, gpio_name, 0);
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(node), gpio_name, 0, GPIOD_ASIS, gpio_name);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gpio = -1;
+	else
+		gpio = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(gpio)) {
 		DE_WRN("of_get_named_gpio_flags for %s failed\n", gpio_name);
 		return DIS_FAIL;
@@ -2574,15 +2583,19 @@ s32 disp_lcd_gpio_set_direction(struct disp_device *lcd, u32 io_index,
 		}
 	}
 
+	gpiod_put(desc);
+
 	return DIS_SUCCESS;
 }
 
 s32 disp_lcd_gpio_get_value(struct disp_device *lcd, u32 io_index)
 {
 	int gpio;
+	s32 ret;
 	struct disp_lcd_private_data *lcdp = disp_lcd_get_priv(lcd);
 	char gpio_name[20];
 	struct device_node *node = g_disp_drv.node;
+	struct gpio_desc *desc;
 
 	if ((lcd == NULL) || (lcdp == NULL)) {
 		DE_WRN("NULL hdl!\n");
@@ -2591,13 +2604,25 @@ s32 disp_lcd_gpio_get_value(struct disp_device *lcd, u32 io_index)
 
 	sprintf(gpio_name, "lcd_gpio_%d", io_index);
 
-	gpio = of_get_named_gpio(node, gpio_name, 0);
+	desc = fwnode_gpiod_get_index(of_fwnode_handle(node), gpio_name, 0, GPIOD_ASIS, gpio_name);
+
+	if (IS_ERR(desc))
+		desc = NULL;
+	if (!desc)
+		gpio = -1;
+	else
+		gpio = desc_to_gpio(desc);
+
 	if (!gpio_is_valid(gpio)) {
 		DE_WRN("of_get_named_gpio_flags for %s failed\n", gpio_name);
 		return DIS_FAIL;
 	}
 
-	return __gpio_get_value(gpio);
+	ret = __gpio_get_value(gpio);
+
+	gpiod_put(desc);
+
+	return ret;
 }
 
 s32 disp_lcd_gpio_set_value(struct disp_device *lcd, u32 io_index, u32 data)
