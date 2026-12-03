@@ -2374,7 +2374,7 @@ static void rk816_bat_init_poffset(struct rk816_battery *di)
 
 static void rk816_bat_caltimer_isr(struct timer_list *t)
 {
-	struct rk816_battery *di = from_timer(di, t, caltimer);
+	struct rk816_battery *di = timer_container_of(di, t, caltimer);
 
 	mod_timer(&di->caltimer, jiffies + MINUTE(8) * HZ);
 	queue_delayed_work(di->bat_monitor_wq, &di->calib_delay_work,
@@ -4975,7 +4975,7 @@ irq_fail:
 	destroy_workqueue(di->bat_monitor_wq);
 	destroy_workqueue(di->usb_charger_wq);
 	rk816_bat_unregister_fb_notify(di);
-	del_timer(&di->caltimer);
+	timer_delete(&di->caltimer);
 	wake_lock_destroy(&di->wake_lock);
 
 	return ret;
@@ -5129,7 +5129,7 @@ static void rk816_battery_shutdown(struct platform_device *dev)
 	destroy_workqueue(di->bat_monitor_wq);
 	destroy_workqueue(di->usb_charger_wq);
 
-	del_timer(&di->caltimer);
+	timer_delete(&di->caltimer);
 	rk816_bat_set_otg_power(di, USB_OTG_POWER_OFF);
 
 	if (base2sec(di->boot_base) < REBOOT_PERIOD_SEC)
