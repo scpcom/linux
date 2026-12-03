@@ -4191,7 +4191,8 @@ static enum charger_t rk816_bat_init_gpio_dc_det(struct rk816_battery *di)
 	enum charger_t type = DC_TYPE_NONE_CHARGER;
 
 	if (gpio_is_valid(di->pdata->dc_det_pin)) {
-		ret = devm_gpio_request(di->dev, di->pdata->dc_det_pin,
+		ret = devm_gpio_request_one(di->dev, di->pdata->dc_det_pin,
+					GPIOF_IN,
 					"rk816_dc_det");
 		if (ret < 0) {
 			dev_err(di->dev, "Failed to request gpio %d\n",
@@ -4637,7 +4638,6 @@ static int rk816_bat_parse_dt(struct rk816_battery *di)
 	struct device_node *np;
 	struct battery_platform_data *pdata;
 	struct device *dev = di->dev;
-	enum of_gpio_flags flags;
 
 	np = of_find_node_by_name(di->rk816->dev->of_node, "battery");
 	if (!np) {
@@ -4810,12 +4810,22 @@ static int rk816_bat_parse_dt(struct rk816_battery *di)
 		else
 			BAT_INFO("support adc dc\n");
 	} else {
+		struct gpio_desc *desc;
+
 		BAT_INFO("support gpio dc\n");
-		pdata->dc_det_pin = of_get_named_gpio_flags(np, "dc_det_gpio",
-							    0, &flags);
+		desc = fwnode_gpiod_get_index(of_fwnode_handle(np), "dc_det", 0, GPIOD_ASIS, "dc_det");
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			pdata->dc_det_pin = -1;
+		else
+			pdata->dc_det_pin = desc_to_gpio(desc);
+
 		if (gpio_is_valid(pdata->dc_det_pin)) {
 			pdata->dc_det_level =
-					(flags & OF_GPIO_ACTIVE_LOW) ? 0 : 1;
+					(gpiod_is_active_low(desc)) ? 0 : 1;
+			gpiod_put(desc);
 			/* if support dc, default set power_dc2otg = 1 */
 			pdata->power_dc2otg = 1;
 		}
