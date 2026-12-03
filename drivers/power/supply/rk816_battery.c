@@ -1784,7 +1784,7 @@ static enum charger_t rk816_bat_get_adc_dc_state(struct rk816_battery *di)
 	int val = 0;
 
 	if (!di->iio_chan) {
-		di->iio_chan = iio_channel_get(&di->rk816->i2c->dev, NULL);
+		di->iio_chan = iio_channel_get(di->rk816->dev, NULL);
 		if (IS_ERR(di->iio_chan)) {
 			di->iio_chan = NULL;
 			return DC_TYPE_NONE_CHARGER;
@@ -4639,7 +4639,7 @@ static int rk816_bat_parse_dt(struct rk816_battery *di)
 	struct device *dev = di->dev;
 	enum of_gpio_flags flags;
 
-	np = of_find_node_by_name(di->rk816->i2c->dev.of_node, "battery");
+	np = of_find_node_by_name(di->rk816->dev->of_node, "battery");
 	if (!np) {
 		dev_err(dev, "battery node not found!\n");
 		return -ENODEV;
