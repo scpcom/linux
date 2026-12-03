@@ -168,7 +168,6 @@ static int pm_config_probe(struct platform_device *pdev)
 #if defined(CONFIG_NO_GKI)
 	u32 virtual_poweroff_en = 0;
 #endif
-	enum of_gpio_flags flags;
 	int i = 0;
 	int length;
 	int ret;
@@ -207,16 +206,27 @@ static int pm_config_probe(struct platform_device *pdev)
 					 pwm_regulator_config,
 					 0);
 
-	length = of_gpio_named_count(node, "rockchip,power-ctrl");
+	length = 9;
 
 	if (length > 0 && length < 10) {
 		for (i = 0; i < length; i++) {
-			gpio_temp[i] = of_get_named_gpio_flags(node,
-							     "rockchip,power-ctrl",
-							     i,
-							     &flags);
+			struct gpio_desc *desc;
+
+			desc = fwnode_gpiod_get_index(of_fwnode_handle(node),
+				       "rockchip,power-ctrl",
+				       i, GPIOD_ASIS,
+				       "rockchip,power-ctrl");
+
+			if (IS_ERR(desc))
+				desc = NULL;
+			if (!desc)
+				gpio_temp[i] = -1;
+			else
+				gpio_temp[i] = desc_to_gpio(desc);
+
 			if (!gpio_is_valid(gpio_temp[i]))
 				break;
+			gpiod_put(desc);
 			sip_smc_set_suspend_mode(GPIO_POWER_CONFIG,
 						 i,
 						 gpio_temp[i]);
