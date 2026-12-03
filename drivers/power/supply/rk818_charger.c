@@ -1133,7 +1133,7 @@ static int rk818_cg_init_dc(struct rk818_charger *cg)
 	if (!cg->pdata->support_dc_det)
 		return 0;
 
-	ret = devm_gpio_request(cg->dev, cg->pdata->dc_det_pin, "rk818_dc_det");
+	ret = devm_gpio_request_one(cg->dev, cg->pdata->dc_det_pin, GPIOF_IN, "rk818_dc_det");
 	if (ret < 0) {
 		dev_err(cg->dev, "failed to request gpio %d\n",
 			cg->pdata->dc_det_pin);
@@ -1570,7 +1570,6 @@ static int rk818_cg_parse_dt(struct rk818_charger *cg)
 {
 	struct device_node *np;
 	struct charger_platform_data *pdata;
-	enum of_gpio_flags flags;
 	struct device *dev = cg->dev;
 	int ret;
 
@@ -1640,13 +1639,23 @@ static int rk818_cg_parse_dt(struct rk818_charger *cg)
 		pdata->support_dc_det = false;
 		CG_INFO("not support dc\n");
 	} else {
+		struct gpio_desc *desc;
+
 		pdata->support_dc_det = true;
-		pdata->dc_det_pin = of_get_named_gpio_flags(np, "dc_det_gpio",
-							    0, &flags);
+		desc = fwnode_gpiod_get_index(of_fwnode_handle(np), "dc_det", 0, GPIOD_ASIS, "dc_det");
+
+		if (IS_ERR(desc))
+			desc = NULL;
+		if (!desc)
+			pdata->dc_det_pin = -1;
+		else
+			pdata->dc_det_pin = desc_to_gpio(desc);
+
 		if (gpio_is_valid(pdata->dc_det_pin)) {
 			CG_INFO("support dc\n");
-			pdata->dc_det_level = (flags & OF_GPIO_ACTIVE_LOW) ?
+			pdata->dc_det_level = (gpiod_is_active_low(desc)) ?
 					       0 : 1;
+			gpiod_put(desc);
 		} else {
 			dev_err(dev, "invalid dc det gpio!\n");
 			return -EINVAL;
