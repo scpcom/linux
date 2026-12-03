@@ -304,10 +304,9 @@ static int rk818_cg_lowpwr_check(struct rk818_charger *cg)
 	return fake_offline;
 }
 
-static int rk818_cg_get_bat_psy(struct device *dev, void *data)
+static int rk818_cg_get_bat_psy(struct power_supply *psy, void *data)
 {
 	struct rk818_charger *cg = data;
-	struct power_supply *psy = dev_get_drvdata(dev);
 
 	if (psy->desc->type == POWER_SUPPLY_TYPE_BATTERY) {
 		cg->bat_psy = psy;
@@ -320,7 +319,7 @@ static int rk818_cg_get_bat_psy(struct device *dev, void *data)
 static void rk818_cg_get_psy(struct rk818_charger *cg)
 {
 	if (!cg->bat_psy)
-		power_supply_for_each_device((void *)cg,
+		power_supply_for_each_psy((void *)cg,
 				      rk818_cg_get_bat_psy);
 }
 
