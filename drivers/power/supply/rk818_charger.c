@@ -320,7 +320,7 @@ static int rk818_cg_get_bat_psy(struct device *dev, void *data)
 static void rk818_cg_get_psy(struct rk818_charger *cg)
 {
 	if (!cg->bat_psy)
-		class_for_each_device(power_supply_class, NULL, (void *)cg,
+		power_supply_for_each_device((void *)cg,
 				      rk818_cg_get_bat_psy);
 }
 
