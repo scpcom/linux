@@ -434,10 +434,10 @@ static int rk816_bat_get_coulomb_cap(struct rk816_battery *di)
 {
 	int cap, val = 0;
 
-	val |= rk816_bat_read(di, RK816_GASCNT_REG3) << 24;
-	val |= rk816_bat_read(di, RK816_GASCNT_REG2) << 16;
-	val |= rk816_bat_read(di, RK816_GASCNT_REG1) << 8;
-	val |= rk816_bat_read(di, RK816_GASCNT_REG0) << 0;
+	val |= rk816_bat_read(di, RK816_GASCNT_REG(3)) << 24;
+	val |= rk816_bat_read(di, RK816_GASCNT_REG(2)) << 16;
+	val |= rk816_bat_read(di, RK816_GASCNT_REG(1)) << 8;
+	val |= rk816_bat_read(di, RK816_GASCNT_REG(0)) << 0;
 
 	if (!di->over_20mR)
 		cap = RES_FAC_MUX(val / 2390, di->res_fac);
@@ -1461,10 +1461,10 @@ static int rk816_bat_get_lock_fcc(struct rk816_battery *di)
 	if ((reg & FCC_LOCK) == 0)
 		return 0;
 
-	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG3) << 24;
-	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG2) << 16;
-	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG1) << 8;
-	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG0) << 0;
+	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG(3)) << 24;
+	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG(2)) << 16;
+	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG(1)) << 8;
+	val |= rk816_bat_read(di, RK816_FCC_GASCNT_REG(0)) << 0;
 	fcc = val / 2390;
 
 	/* clear lock flag */
@@ -1541,10 +1541,10 @@ static void rk816_bat_set_chrg_current(struct rk816_battery *di,
 {
 	u8 chrg_ctrl_reg1;
 
-	chrg_ctrl_reg1 = rk816_bat_read(di, RK816_CHRG_CTRL_REG1);
+	chrg_ctrl_reg1 = rk816_bat_read(di, RK816_CHRG_CTRL(1));
 	chrg_ctrl_reg1 &= ~CHRG_CUR_MSK;
 	chrg_ctrl_reg1 |= (chrg_current);
-	rk816_bat_write(di, RK816_CHRG_CTRL_REG1, chrg_ctrl_reg1);
+	rk816_bat_write(di, RK816_CHRG_CTRL(1), chrg_ctrl_reg1);
 }
 
 static void rk816_bat_set_input_current(struct rk816_battery *di,
@@ -1658,7 +1658,7 @@ static void rk816_bat_set_chrg_param(struct rk816_battery *di,
 	di->charger_changed = 1;
 
 	usb_ctrl = rk816_bat_read(di, RK816_USB_CTRL_REG);
-	chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL_REG1);
+	chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL(1));
 	BAT_INFO("set charger type: %s, current: input=%d, chrg=%d\n",
 		 charger_name[charger_type],
 		 CHRG_CUR_INPUT[usb_ctrl & 0x0f],
@@ -1906,13 +1906,13 @@ static void rk816_bat_init_coulomb_cap(struct rk816_battery *di, u32 capacity)
 		cap = RES_FAC_MUX(capacity * 2390, di->res_fac);
 
 	buf = (cap >> 24) & 0xff;
-	rk816_bat_write(di, RK816_GASCNT_CAL_REG3, buf);
+	rk816_bat_write(di, RK816_GASCNT_CAL_REG(3), buf);
 	buf = (cap >> 16) & 0xff;
-	rk816_bat_write(di, RK816_GASCNT_CAL_REG2, buf);
+	rk816_bat_write(di, RK816_GASCNT_CAL_REG(2), buf);
 	buf = (cap >> 8) & 0xff;
-	rk816_bat_write(di, RK816_GASCNT_CAL_REG1, buf);
+	rk816_bat_write(di, RK816_GASCNT_CAL_REG(1), buf);
 	buf = (cap >> 0) & 0xff;
-	rk816_bat_write(di, RK816_GASCNT_CAL_REG0, buf);
+	rk816_bat_write(di, RK816_GASCNT_CAL_REG(0), buf);
 
 	di->remain_cap = capacity;
 	di->rsoc = rk816_bat_get_rsoc(di);
@@ -2321,9 +2321,9 @@ static void rk816_bat_init_chrg_config(struct rk816_battery *di)
 	sup_sts = rk816_bat_read(di, RK816_SUP_STS_REG);
 	thermal = rk816_bat_read(di, RK816_THERMAL_REG);
 	usb_ctrl = rk816_bat_read(di, RK816_USB_CTRL_REG);
-	chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL_REG1);
-	chrg_ctrl2 = rk816_bat_read(di, RK816_CHRG_CTRL_REG2);
-	chrg_ctrl3 = rk816_bat_read(di, RK816_CHRG_CTRL_REG3);
+	chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL(1));
+	chrg_ctrl2 = rk816_bat_read(di, RK816_CHRG_CTRL(2));
+	chrg_ctrl3 = rk816_bat_read(di, RK816_CHRG_CTRL(3));
 
 	/* set charge current and voltage */
 	usb_ctrl &= ~INPUT_CUR_MSK;
@@ -2358,9 +2358,9 @@ static void rk816_bat_init_chrg_config(struct rk816_battery *di)
 	rk816_bat_write(di, RK816_SUP_STS_REG, sup_sts);
 	rk816_bat_write(di, RK816_THERMAL_REG, thermal);
 	rk816_bat_write(di, RK816_USB_CTRL_REG, usb_ctrl);
-	rk816_bat_write(di, RK816_CHRG_CTRL_REG1, chrg_ctrl1);
-	rk816_bat_write(di, RK816_CHRG_CTRL_REG2, chrg_ctrl2);
-	rk816_bat_write(di, RK816_CHRG_CTRL_REG3, chrg_ctrl3);
+	rk816_bat_write(di, RK816_CHRG_CTRL(1), chrg_ctrl1);
+	rk816_bat_write(di, RK816_CHRG_CTRL(2), chrg_ctrl2);
+	rk816_bat_write(di, RK816_CHRG_CTRL(3), chrg_ctrl3);
 }
 
 static void rk816_bat_init_poffset(struct rk816_battery *di)
@@ -2804,9 +2804,9 @@ static void rk816_bat_debug_info(struct rk816_battery *di)
 	sup_tst = rk816_bat_read(di, RK816_SUP_STS_REG);
 	vb_mod = rk816_bat_read(di, RK816_VB_MON_REG);
 	usb_ctrl = rk816_bat_read(di, RK816_USB_CTRL_REG);
-	chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL_REG1);
-	chrg_ctrl2 = rk816_bat_read(di, RK816_CHRG_CTRL_REG2);
-	chrg_ctrl3 = rk816_bat_read(di, RK816_CHRG_CTRL_REG3);
+	chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL(1));
+	chrg_ctrl2 = rk816_bat_read(di, RK816_CHRG_CTRL(2));
+	chrg_ctrl3 = rk816_bat_read(di, RK816_CHRG_CTRL(3));
 	rtc = rk816_bat_read(di, RK808_SECONDS_REG);
 	thermal = rk816_bat_read(di, RK816_THERMAL_REG);
 	int_sts1 = rk816_bat_read(di, RK816_INT_STS_REG1);
@@ -3804,7 +3804,7 @@ static int rk816_bat_temperature_chrg(struct rk816_battery *di, int temp)
 		else
 			rk816_bat_set_input_current(di, INPUT_CUR450MA);
 		usb_ctrl = rk816_bat_read(di, RK816_USB_CTRL_REG);
-		chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL_REG1);
+		chrg_ctrl1 = rk816_bat_read(di, RK816_CHRG_CTRL(1));
 		cfg_current = chrg_ctrl1 & 0x0f;
 		if (!di->over_20mR)
 			cur =
@@ -4389,9 +4389,9 @@ static void rk816_bat_init_ts_detect(struct rk816_battery *di)
 		return;
 
 	/* Pin func: ts */
-	buf = rk816_bat_read(di, RK816_GPIO_IO_POL_REG);
+	buf = rk816_bat_read(di, RK805_GPIO_IO_POL_REG);
 	buf &= ~BIT(2);
-	rk816_bat_write(di, RK816_GPIO_IO_POL_REG, buf);
+	rk816_bat_write(di, RK805_GPIO_IO_POL_REG, buf);
 
 	/* External temperature monitoring */
 	buf = rk816_bat_read(di, RK816_TS_CTRL_REG);
@@ -5007,24 +5007,24 @@ static int rk816_battery_suspend(struct platform_device *dev,
 	di->rtc_base = rk816_get_rtc_sec();
 	rk816_bat_save_data(di);
 	st = (rk816_bat_read(di, RK816_SUP_STS_REG) & CHRG_STATUS_MSK) >> 4;
-	di->slp_dcdc_en_reg = rk816_bat_read(di, RK816_SLP_DCDC_EN_REG);
+	di->slp_dcdc_en_reg = rk816_bat_read(di, RK805_SLP_DCDC_EN_REG);
 
 	/* enable sleep boost5v and otg5v */
 	if (di->pdata->otg5v_suspend_enable) {
 		if ((di->otg_in && !di->dc_in) ||
 		    (di->otg_in && di->dc_in && !di->pdata->power_dc2otg)) {
-			rk816_bat_set_bits(di, RK816_SLP_DCDC_EN_REG,
+			rk816_bat_set_bits(di, RK805_SLP_DCDC_EN_REG,
 					   OTG_BOOST_SLP_ON, OTG_BOOST_SLP_ON);
 			BAT_INFO("suspend: otg 5v on\n");
 		} else {
 			/* disable sleep otg5v */
-			rk816_bat_set_bits(di, RK816_SLP_DCDC_EN_REG,
+			rk816_bat_set_bits(di, RK805_SLP_DCDC_EN_REG,
 					   OTG_BOOST_SLP_ON, 0);
 			BAT_INFO("suspend: otg 5v off\n");
 		}
 	} else {
 		/* disable sleep otg5v */
-		rk816_bat_set_bits(di, RK816_SLP_DCDC_EN_REG,
+		rk816_bat_set_bits(di, RK805_SLP_DCDC_EN_REG,
 				   OTG_BOOST_SLP_ON, 0);
 		BAT_INFO("suspend: otg 5v off\n");
 	}
@@ -5077,7 +5077,7 @@ static int rk816_battery_resume(struct platform_device *dev)
 	pwroff_vol = di->pdata->pwroff_vol;
 	st = (rk816_bat_read(di, RK816_SUP_STS_REG) & CHRG_STATUS_MSK) >> 4;
 	/* resume sleep boost5v and otg5v */
-	rk816_bat_set_bits(di, RK816_SLP_DCDC_EN_REG,
+	rk816_bat_set_bits(di, RK805_SLP_DCDC_EN_REG,
 			   OTG_BOOST_SLP_ON, di->slp_dcdc_en_reg);
 
 	if (!di->sleep_chrg_online) {
