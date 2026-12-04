@@ -3423,5 +3423,7 @@ static void __exit rk817_battery_exit(void)
 }
 module_exit(rk817_battery_exit);
 
+MODULE_ALIAS("platform:rk817-battery");
+MODULE_AUTHOR("xsf<xsf@rock-chips.com>");
 MODULE_DESCRIPTION("RK817 Battery driver");
 MODULE_LICENSE("GPL");
