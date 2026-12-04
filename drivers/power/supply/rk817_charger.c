@@ -1884,5 +1884,7 @@ static void __exit rk817_charge_exit(void)
 }
 module_exit(rk817_charge_exit);
 
+MODULE_ALIAS("platform:rk817-charger");
+MODULE_AUTHOR("xsf<xsf@rock-chips.com>");
 MODULE_DESCRIPTION("RK817 Charge driver");
 MODULE_LICENSE("GPL");
