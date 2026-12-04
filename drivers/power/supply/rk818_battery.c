@@ -3655,3 +3655,4 @@ module_exit(battery_exit);
 MODULE_LICENSE("GPL");
 MODULE_ALIAS("platform:rk818-battery");
 MODULE_AUTHOR("chenjh<chenjh@rock-chips.com>");
+MODULE_DESCRIPTION("RK818 Battery driver");
