@@ -1015,9 +1015,9 @@ static void unmap_dma_buf_addr(int unmap_all, int fd, struct file *filp)
 				filp);
 				#endif
 
-				if (buf_info->dma_buf > 0) {
-					if (buf_info->attachment > 0) {
-						if (buf_info->sgt > 0) {
+				if (!IS_ERR_OR_NULL(buf_info->dma_buf)) {
+					if (!IS_ERR_OR_NULL(buf_info->attachment)) {
+						if (!IS_ERR_OR_NULL(buf_info->sgt)) {
 							dma_buf_unmap_attachment(buf_info->attachment,
 												buf_info->sgt,
 													DMA_BIDIRECTIONAL);
