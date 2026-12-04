@@ -924,7 +924,6 @@ CONFIG_FUNCTION_ALIGNMENT=16
 # end of General architecture-dependent options
 
 CONFIG_RT_MUTEXES=y
-CONFIG_BASE_SMALL=0
 # CONFIG_MODULE_SIG_FORMAT is not set
 CONFIG_MODULES=y
 # CONFIG_MODULE_DEBUG is not set
