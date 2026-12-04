@@ -892,10 +892,9 @@ static enum power_supply_property rk818_bat_props[] = {
 	POWER_SUPPLY_PROP_CURRENT_MAX,
 };
 
-static int rk818_bat_get_usb_psy(struct device *dev, void *data)
+static int rk818_bat_get_usb_psy(struct power_supply *psy, void *data)
 {
 	struct rk818_battery *di = data;
-	struct power_supply *psy = dev_get_drvdata(dev);
 
 	if (psy->desc->type == POWER_SUPPLY_TYPE_USB) {
 		di->usb_psy = psy;
@@ -905,10 +904,9 @@ static int rk818_bat_get_usb_psy(struct device *dev, void *data)
 	return 0;
 }
 
-static int rk818_bat_get_ac_psy(struct device *dev, void *data)
+static int rk818_bat_get_ac_psy(struct power_supply *psy, void *data)
 {
 	struct rk818_battery *di = data;
-	struct power_supply *psy = dev_get_drvdata(dev);
 
 	if (psy->desc->type == POWER_SUPPLY_TYPE_MAINS) {
 		di->ac_psy = psy;
@@ -921,10 +919,10 @@ static int rk818_bat_get_ac_psy(struct device *dev, void *data)
 static void rk818_bat_get_chrg_psy(struct rk818_battery *di)
 {
 	if (!di->usb_psy)
-		power_supply_for_each_device((void *)di,
+		power_supply_for_each_psy((void *)di,
 				      rk818_bat_get_usb_psy);
 	if (!di->ac_psy)
-		power_supply_for_each_device((void *)di,
+		power_supply_for_each_psy((void *)di,
 				      rk818_bat_get_ac_psy);
 }
 
