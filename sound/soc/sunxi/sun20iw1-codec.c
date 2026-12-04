@@ -2626,7 +2626,6 @@ err_node_put:
 static void sunxi_internal_codec_remove(struct platform_device *pdev)
 {
 	struct sunxi_codec_info *sunxi_codec = dev_get_drvdata(&pdev->dev);
-	struct codec_spk_config *spk_cfg = &(sunxi_codec->spk_config);
 
 	if (sunxi_codec->rx_sync_en)
 		sunxi_rx_sync_remove(sunxi_codec->rx_sync_domain);
