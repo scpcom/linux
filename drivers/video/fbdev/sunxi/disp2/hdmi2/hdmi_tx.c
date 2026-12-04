@@ -1047,7 +1047,7 @@ static int hdmi_run_thread(void *parg)
 				else if (hdcp_status == 1)
 					set_hdcp_status(HDCP_ING);
 				else
-					;/*pr_info("Error: Unkown hdcp status\n");*/
+					{};/*pr_info("Error: Unkown hdcp status\n");*/
 				mutex_unlock(&hdmi_drv->hdcp_mutex);
 			}
 #endif
