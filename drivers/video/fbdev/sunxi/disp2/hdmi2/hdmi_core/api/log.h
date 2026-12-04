@@ -25,8 +25,12 @@
 #include <linux/of_gpio.h>
 #include <linux/compat.h>
 
+#ifndef TRUE
 #define TRUE true
+#endif
+#ifndef FALSE
 #define FALSE false
+#endif
 
 typedef enum {
 	SNPS_ERROR = 0,
