@@ -242,9 +242,10 @@ static s32 hdmi_clk_disable(struct disp_device *hdmi)
 	}
 
 	if (hdmip->rst_bus_clk) {
-		if (reset_control_assert(hdmip->rst_bus_clk) != 0)
+		if (reset_control_assert(hdmip->rst_bus_clk) != 0) {
 			pr_err("[%s] assert bus clk failed!\n", __func__);
 			return DIS_FAIL;
+		}
 	}
 
 	return 0;
