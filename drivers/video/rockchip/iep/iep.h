@@ -75,7 +75,7 @@ struct IEP_CAP {
 #if IEP_DEBUG
 #define IEP_DBG(format, args...)	printk("%s: " format, DRIVER_NAME, ## args)
 #else
-#define IEP_DBG(format, args...)
+#define IEP_DBG(format, args...)	{}
 #endif
 
 #define IEP_INFORMATION 1
@@ -83,7 +83,7 @@ struct IEP_CAP {
 #define IEP_INFO(format, args...)			\
 		printk(KERN_INFO "%s: " format, DRIVER_NAME, ## args)
 #else
-#define IEP_INFO(format, args...)
+#define IEP_INFO(format, args...)	{}
 #endif
 
 #define IEP_ERR(format, args...)	printk(KERN_ERR "%s: " format, DRIVER_NAME, ## args)
