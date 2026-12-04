@@ -17,7 +17,7 @@
 
 #include <linux/delay.h>
 #include <linux/extcon.h>
-#include <linux/fb.h>
+#include <linux/backlight.h>
 #include <linux/gpio.h>
 #include <linux/iio/consumer.h>
 #include <linux/iio/iio.h>
@@ -170,7 +170,7 @@ struct rk816_battery {
 	struct delayed_work		dc_delay_work;
 	struct delayed_work		calib_delay_work;
 	struct wake_lock		wake_lock;
-	struct notifier_block           fb_nb;
+	struct backlight_device		*bd;
 	struct timer_list		caltimer;
 	time64_t			rtc_base;
 	struct iio_channel		*iio_chan;
@@ -1867,32 +1867,68 @@ out:
 				   msecs_to_jiffies(1000));
 }
 
-static int rk816_bat_fb_notifier(struct notifier_block *nb,
-				 unsigned long event, void *data)
+static int rk816_bat_bl_update_status(struct backlight_device *bl)
 {
-	struct rk816_battery *di;
-	struct fb_event *evdata = data;
+	struct rk816_battery *di = bl_get_data(bl);
 
-	if (event != FB_EVENT_BLANK)
-		return NOTIFY_DONE;
+	di->fb_blank = backlight_is_blank(bl) ? 1 : 0;
 
-	di = container_of(nb, struct rk816_battery, fb_nb);
-	di->fb_blank = *(int *)evdata->data;
+	return 0;
+}
 
-	return NOTIFY_OK;
+static const struct backlight_ops rk816_bat_bl_ops = {
+	.options = BL_CORE_SUSPENDRESUME,
+	.update_status = rk816_bat_bl_update_status,
+};
+
+static struct backlight_device *rk816_bat_bl_register(struct device *dev, void *data)
+{
+	struct backlight_device *bd;
+	struct backlight_properties props;
+	char name[64];
+
+	memset(&props, 0, sizeof(props));
+	props.type = BACKLIGHT_RAW;
+	props.max_brightness = FB_BACKLIGHT_LEVELS - 1;
+
+	snprintf(name, sizeof(name), "rk816_bat-%s", dev_name(dev));
+
+	bd = devm_backlight_device_register(dev, name, dev, data, &rk816_bat_bl_ops, &props);
+	if (IS_ERR(bd))
+		return bd;
+
+	bd->props.brightness = bd->props.max_brightness;
+	bd->props.power = BACKLIGHT_POWER_ON;
+	backlight_update_status(bd);
+
+	return bd;
 }
 
 static int rk816_bat_register_fb_notify(struct rk816_battery *di)
 {
-	memset(&di->fb_nb, 0, sizeof(di->fb_nb));
-	di->fb_nb.notifier_call = rk816_bat_fb_notifier;
+	struct backlight_device *bd;
 
-	return fb_register_client(&di->fb_nb);
+	if (di->bd)
+	       return 0;
+
+	bd = rk816_bat_bl_register(di->dev, di);
+	if (IS_ERR(bd)) {
+		return PTR_ERR(bd);
+	}
+
+	di->bd = bd;
+
+	return 0;
 }
 
 static int rk816_bat_unregister_fb_notify(struct rk816_battery *di)
 {
-	return fb_unregister_client(&di->fb_nb);
+	if (di->bd) {
+		devm_backlight_device_unregister(di->dev, di->bd);
+		di->bd = NULL;
+	}
+
+	return 0;
 }
 
 static void rk816_bat_init_coulomb_cap(struct rk816_battery *di, u32 capacity)
@@ -4935,6 +4971,7 @@ static int rk816_battery_probe(struct platform_device *pdev)
 	di->pdev = pdev;
 	di->dev = &pdev->dev;
 	di->regmap = rk816->regmap;
+	di->bd = NULL;
 	platform_set_drvdata(pdev, di);
 
 	ret = rk816_bat_parse_dt(di);
