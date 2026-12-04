@@ -1895,3 +1895,4 @@ module_exit(charger_exit);
 MODULE_LICENSE("GPL");
 MODULE_ALIAS("platform:rk818-charger");
 MODULE_AUTHOR("chenjh<chenjh@rock-chips.com>");
+MODULE_DESCRIPTION("RK818 Charge driver");
