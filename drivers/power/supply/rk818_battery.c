@@ -16,7 +16,7 @@
  */
 
 #include <linux/delay.h>
-#include <linux/fb.h>
+#include <linux/backlight.h>
 #include <linux/gpio.h>
 #include <linux/iio/consumer.h>
 #include <linux/iio/iio.h>
@@ -168,7 +168,7 @@ struct rk818_battery {
 	struct delayed_work		bat_delay_work;
 	struct delayed_work		calib_delay_work;
 	struct wake_lock		wake_lock;
-	struct notifier_block           fb_nb;
+	struct backlight_device		*bd;
 	struct timer_list		caltimer;
 	time64_t			rtc_base;
 	int				bat_res;
@@ -1198,32 +1198,68 @@ static void rk818_bat_save_reboot_cnt(struct rk818_battery *di, u8 save_cnt)
 	rk818_bat_write(di, RK818_REBOOT_CNT_REG, save_cnt);
 }
 
-static int rk818_bat_fb_notifier(struct notifier_block *nb,
-				 unsigned long event, void *data)
+static int rk818_bat_bl_update_status(struct backlight_device *bl)
 {
-	struct rk818_battery *di;
-	struct fb_event *evdata = data;
+	struct rk818_battery *di = bl_get_data(bl);
 
-	if (event != FB_EVENT_BLANK)
-		return NOTIFY_DONE;
+	di->fb_blank = backlight_is_blank(bl) ? 1 : 0;
 
-	di = container_of(nb, struct rk818_battery, fb_nb);
-	di->fb_blank = *(int *)evdata->data;
+	return 0;
+}
 
-	return NOTIFY_OK;
+static const struct backlight_ops rk818_bat_bl_ops = {
+	.options = BL_CORE_SUSPENDRESUME,
+	.update_status = rk818_bat_bl_update_status,
+};
+
+static struct backlight_device *rk818_bat_bl_register(struct device *dev, void *data)
+{
+	struct backlight_device *bd;
+	struct backlight_properties props;
+	char name[64];
+
+	memset(&props, 0, sizeof(props));
+	props.type = BACKLIGHT_RAW;
+	props.max_brightness = FB_BACKLIGHT_LEVELS - 1;
+
+	snprintf(name, sizeof(name), "rk818_bat-%s", dev_name(dev));
+
+	bd = devm_backlight_device_register(dev, name, dev, data, &rk818_bat_bl_ops, &props);
+	if (IS_ERR(bd))
+		return bd;
+
+	bd->props.brightness = bd->props.max_brightness;
+	bd->props.power = BACKLIGHT_POWER_ON;
+	backlight_update_status(bd);
+
+	return bd;
 }
 
 static int rk818_bat_register_fb_notify(struct rk818_battery *di)
 {
-	memset(&di->fb_nb, 0, sizeof(di->fb_nb));
-	di->fb_nb.notifier_call = rk818_bat_fb_notifier;
+	struct backlight_device *bd;
 
-	return fb_register_client(&di->fb_nb);
+	if (di->bd)
+	       return 0;
+
+	bd = rk818_bat_bl_register(di->dev, di);
+	if (IS_ERR(bd)) {
+		return PTR_ERR(bd);
+	}
+
+	di->bd = bd;
+
+	return 0;
 }
 
 static int rk818_bat_unregister_fb_notify(struct rk818_battery *di)
 {
-	return fb_unregister_client(&di->fb_nb);
+	if (di->bd) {
+		devm_backlight_device_unregister(di->dev, di->bd);
+		di->bd = NULL;
+	}
+
+	return 0;
 }
 
 static u8 rk818_bat_get_halt_cnt(struct rk818_battery *di)
@@ -3416,6 +3452,7 @@ static int rk818_battery_probe(struct platform_device *pdev)
 	di->pdev = pdev;
 	di->dev = &pdev->dev;
 	di->regmap = rk818->regmap;
+	di->bd = NULL;
 	platform_set_drvdata(pdev, di);
 
 	ret = rk818_bat_parse_dt(di);
