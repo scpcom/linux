@@ -49,10 +49,10 @@
 #define RTKBT_WARN(fmt, arg...) printk(KERN_WARNING "rtk_btcoex: " fmt "\n", ## arg)
 #define RTKBT_ERR(fmt, arg...) printk(KERN_WARNING "rtk_btcoex: " fmt "\n", ## arg)
 #else
-#define RTKBT_DBG(fmt, arg...)
-#define RTKBT_INFO(fmt, arg...)
-#define RTKBT_WARN(fmt, arg...)
-#define RTKBT_ERR(fmt, arg...)
+#define RTKBT_DBG(fmt, arg...) do {} while (0)
+#define RTKBT_INFO(fmt, arg...) do {} while (0)
+#define RTKBT_WARN(fmt, arg...) do {} while (0)
+#define RTKBT_ERR(fmt, arg...) do {} while (0)
 #endif
 
 static struct rtl_coex_struct btrtl_coex;
