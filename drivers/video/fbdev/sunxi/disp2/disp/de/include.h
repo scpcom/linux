@@ -93,10 +93,10 @@
 			pr_warn(msg); \
 	} while (0)
 #else
-#define __inf(msg...)
-#define __msg(msg...)
-#define __here__
-#define __debug(msg...)
+#define __inf(msg...) do {} while (0)
+#define __msg(msg...) do {} while (0)
+#define __here__ do {} while (0)
+#define __debug(msg...) do {} while (0)
 #endif
 
 #define __wrn(msg...) do { \
