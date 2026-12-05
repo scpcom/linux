@@ -483,7 +483,7 @@ static const struct of_device_id spacemit_dp_of_match[] = {
 	{ .compatible = "spacemit,dp-panel" },
 	{ /* sentinel */ }
 };
-MODULE_DEVICE_TABLE(of, spacemit_edp_of_match);
+MODULE_DEVICE_TABLE(of, spacemit_dp_of_match);
 
 static struct mipi_dsi_driver lt9711_dsi_driver = {
 	.probe = lt9711_dsi_probe,
