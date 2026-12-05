@@ -913,7 +913,8 @@ static unsigned int spacemit_crypto_ctxsize(struct crypto_alg *alg, u32 type, u3
 		len += alg->cra_ctxsize;
 		break;
 
-	case CRYPTO_ALG_TYPE_COMPRESS:
+	case CRYPTO_ALG_TYPE_ACOMPRESS:
+	case CRYPTO_ALG_TYPE_SCOMPRESS:
 		len += alg->cra_ctxsize;
 		break;
 	}
