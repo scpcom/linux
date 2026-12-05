@@ -8,12 +8,12 @@
 #include <drm/clients/drm_client_setup.h>
 #include <drm/drm_crtc_helper.h>
 #include <drm/drm_fbdev_dma.h>
-#include <drm/drm_aperture.h>
 #include <drm/drm_framebuffer.h>
 #include <drm/drm_debugfs.h>
 #include <drm/drm_gem_framebuffer_helper.h>
 #include <drm/drm_ioctl.h>
 #include <drm/drm_of.h>
+#include <linux/aperture.h>
 #include <linux/component.h>
 #include <linux/mutex.h>
 #include <linux/of_graph.h>
@@ -221,7 +221,7 @@ static int spacemit_drm_bind(struct device *dev)
 
 	DRM_DEBUG("%s()\n", __func__);
 	/* Remove existing drivers that may own the framebuffer memory. */
-	err = drm_aperture_remove_framebuffers(&spacemit_drm_drv);
+	err = aperture_remove_all_conflicting_devices(spacemit_drm_drv.name);
 	if (err) {
 		DRM_ERROR("Failed to remove existing framebuffers - %d.\n", err);
 		return err;
