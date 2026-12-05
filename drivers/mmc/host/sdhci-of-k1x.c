@@ -1755,7 +1755,6 @@ err_rst_get:
 	clk_disable_unprepare(spacemit->clk_io);
 	clk_disable_unprepare(spacemit->clk_core);
 err_clk_get:
-	sdhci_pltfm_free(pdev);
 	return ret;
 }
 
@@ -1784,8 +1783,6 @@ static void spacemit_sdhci_remove(struct platform_device *pdev)
 		}
 #endif
 	}
-
-	sdhci_pltfm_free(pdev);
 }
 
 #ifdef CONFIG_PM_SLEEP
