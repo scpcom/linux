@@ -44,7 +44,7 @@
 #endif
 #ifdef CONFIG_FB
 #include <linux/notifier.h>
-#include <linux/fb.h>
+#include <linux/backlight.h>
 #endif
 #ifdef CONFIG_HAS_EARLYSUSPEND
 #include <linux/earlysuspend.h>
@@ -153,7 +153,7 @@ struct goodix_ts_data {
 	struct regulator *vdd_ana;
 	struct regulator *vcc_i2c;
 #if defined(CONFIG_FB)
-	struct notifier_block notifier;
+	struct backlight_device *bd;
 	struct work_struct fb_notify_work;
 #elif defined(CONFIG_HAS_EARLYSUSPEND)
 	struct early_suspend early_suspend;

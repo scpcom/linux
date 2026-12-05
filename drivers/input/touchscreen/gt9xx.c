@@ -2234,32 +2234,53 @@ static void fb_notify_resume_work(struct work_struct *work)
 }
 
 /* frame buffer notifier block control the suspend/resume procedure */
-static int gtp_fb_notifier_callback(struct notifier_block *noti,
-				    unsigned long event, void *data)
+static int gtp_bl_update_status(struct backlight_device *bl)
 {
-	struct fb_event *ev_data = data;
-	struct goodix_ts_data *ts = container_of(noti,
-			struct goodix_ts_data, notifier);
-	int *blank;
+	struct goodix_ts_data *ts = bl_get_data(bl);
 
-	if (ev_data && ev_data->data && event == FB_EVENT_BLANK && ts) {
-		blank = ev_data->data;
-		if (*blank == FB_BLANK_UNBLANK ||
-		    *blank == FB_BLANK_NORMAL) {
+		if (!backlight_is_blank(bl)) {
 			dev_dbg(&ts->client->dev, "ts_resume");
 			if (ts->pdata->resume_in_workqueue)
 				schedule_work(&ts->fb_notify_work);
 			else
 				gtp_resume(ts);
-		} else if (*blank == FB_BLANK_POWERDOWN) {
+		} else {
 			dev_dbg(&ts->client->dev, "ts_suspend");
 			if (ts->pdata->resume_in_workqueue)
 				flush_work(&ts->fb_notify_work);
 			gtp_suspend(ts);
 		}
-	}
 
 	return 0;
+}
+
+static const struct backlight_ops gtp_bl_ops = {
+	.options = BL_CORE_SUSPENDRESUME,
+	.update_status = gtp_bl_update_status,
+};
+
+
+static struct backlight_device *gtp_bl_register(struct device *dev, void *data)
+{
+	struct backlight_device *bd;
+	struct backlight_properties props;
+	char name[64];
+
+	memset(&props, 0, sizeof(props));
+	props.type = BACKLIGHT_RAW;
+	props.max_brightness = FB_BACKLIGHT_LEVELS - 1;
+
+	snprintf(name, sizeof(name), "gtp-%s", dev_name(dev));
+
+	bd = devm_backlight_device_register(dev, name, dev, data, &gtp_bl_ops, &props);
+	if (IS_ERR(bd))
+		return bd;
+
+	bd->props.brightness = bd->props.max_brightness;
+	bd->props.power = BACKLIGHT_POWER_ON;
+	backlight_update_status(bd);
+
+	return bd;
 }
 
 #elif defined(CONFIG_PM)
@@ -2320,14 +2341,18 @@ static void gtp_late_resume(struct early_suspend *h)
 
 static int gtp_register_powermanager(struct goodix_ts_data *ts)
 {
-	int ret;
+	struct backlight_device *bd;
+	int ret = 0;
 #if defined(CONFIG_FB)
 	INIT_WORK(&ts->fb_notify_work, fb_notify_resume_work);
-	ts->notifier.notifier_call = gtp_fb_notifier_callback;
-	ret = fb_register_client(&ts->notifier);
+	bd = gtp_bl_register(&ts->client->dev, ts);
+	if (IS_ERR(bd))
+		ret = PTR_ERR(bd);
+	else
+		ts->bd = bd;
 	if (ret)
 		dev_err(&ts->client->dev,
-			"Unable to register fb_notifier: %d\n", ret);
+			"Unable to register bl device: %d\n", ret);
 #elif defined(CONFIG_HAS_EARLYSUSPEND)
 	ts->early_suspend.level = EARLY_SUSPEND_LEVEL_BLANK_SCREEN + 1;
 	ts->early_suspend.suspend = goodix_ts_early_suspend;
@@ -2341,7 +2366,8 @@ static int gtp_register_powermanager(struct goodix_ts_data *ts)
 static int gtp_unregister_powermanager(struct goodix_ts_data *ts)
 {
 #if defined(CONFIG_FB)
-		fb_unregister_client(&ts->notifier);
+		if (ts->bd)
+			devm_backlight_device_unregister(&ts->client->dev, ts->bd);
 #elif defined(CONFIG_HAS_EARLYSUSPEND)
 		unregister_early_suspend(&ts->early_suspend);
 #endif
