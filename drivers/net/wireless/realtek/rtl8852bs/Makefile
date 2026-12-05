@@ -726,6 +726,8 @@ obj-$(CONFIG_RTL8852BS) += $(RTKM_MODULE).o
 endif
 endif
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 else
 
 export CONFIG_RTL8852BS = m
