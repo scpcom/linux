@@ -5,6 +5,7 @@
  */
 
 #include <drm/drm_atomic_helper.h>
+#include <drm/clients/drm_client_setup.h>
 #include <drm/drm_crtc_helper.h>
 #include <drm/drm_fbdev_dma.h>
 #include <drm/drm_aperture.h>
@@ -202,6 +203,7 @@ static struct drm_driver spacemit_drm_drv = {
 	.fops = &spacemit_drm_fops,
 	.dumb_create = spacemit_gem_dumb_create,
 	.gem_prime_import_sg_table = spacemit_gem_prime_import_sg_table,
+	DRM_FBDEV_DMA_DRIVER_OPS,
 #ifdef CONFIG_DEBUG_FS
 	.debugfs_init		= spacemit_drm_debugfs_init,
 #endif
@@ -266,7 +268,7 @@ static int spacemit_drm_bind(struct device *dev)
 	err = drm_dev_register(drm, 0);
 	if (err < 0)
 		goto err_kms_helper_poll_fini;
-	drm_fbdev_dma_setup(drm, 32);
+	drm_client_setup(drm, NULL);
 
 	return 0;
 
