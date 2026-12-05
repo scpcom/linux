@@ -851,7 +851,7 @@ static const struct of_device_id mv_otg_dt_match[] = {
 	{ .compatible = "spacemit,mv-otg" },
 	{},
 };
-MODULE_DEVICE_TABLE(of, mv_udc_dt_match);
+MODULE_DEVICE_TABLE(of, mv_otg_dt_match);
 
 static struct platform_driver mv_otg_driver = {
 	.probe = mv_otg_probe,
