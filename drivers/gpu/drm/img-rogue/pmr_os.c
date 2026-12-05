@@ -45,7 +45,6 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <linux/mm.h>
 #include <linux/dma-mapping.h>
 #include <linux/version.h>
-#include <linux/pfn_t.h>
 #include <linux/pfn.h>
 
 #include "img_defs.h"
@@ -220,9 +219,9 @@ static INLINE int _OSMMapPMR(PVRSRV_DEVICE_NODE *psDevNode,
 							IMG_BOOL bUseMixedMap)
 {
 	IMG_INT32 iStatus;
-	pfn_t sPFN;
+	unsigned long sPFN;
 
-	sPFN = phys_to_pfn_t(psCpuPAddr->uiAddr, 0);
+	sPFN = PHYS_PFN(psCpuPAddr->uiAddr);
 
 	/*
 	 * vm_insert_page() allows insertion of individual pages into user
@@ -261,7 +260,7 @@ static INLINE int _OSMMapPMR(PVRSRV_DEVICE_NODE *psDevNode,
 			/* Since kernel 3.7 this sets VM_MIXEDMAP internally */
 			iStatus = vm_insert_page(ps_vma,
 									 ps_vma->vm_start + uiOffset,
-									 pfn_t_to_page(sPFN));
+									 pfn_to_page(sPFN));
 		}
 	}
 	else
@@ -306,7 +305,7 @@ static INLINE int _OSMMapPMR(PVRSRV_DEVICE_NODE *psDevNode,
 
 		iStatus = remap_pfn_range(ps_vma,
 								  ps_vma->vm_start + uiOffset,
-								  pfn_t_to_pfn(sPFN),
+								  sPFN,
 								  uiNumContiguousBytes,
 								  ps_vma->vm_page_prot);
 	}
@@ -472,15 +471,15 @@ OSMMapPMRGeneric(PMR *psPMR, PMR_MMAP_DATA pOSMMapData)
 	 */
 	if (bUseVMInsertPage)
 	{
-		pfn_t sPFN;
+		unsigned long sPFN;
 
 		for (uiOffsetIdx = 0; uiOffsetIdx < uiNumOfPFNs; ++uiOffsetIdx)
 		{
 			if (pbValid[uiOffsetIdx])
 			{
-				sPFN = phys_to_pfn_t(psCpuPAddr[uiOffsetIdx].uiAddr, 0);
+				sPFN = PHYS_PFN(psCpuPAddr[uiOffsetIdx].uiAddr);
 
-				if (!pfn_t_valid(sPFN) || page_count(pfn_t_to_page(sPFN)) == 0)
+				if (!pfn_valid(sPFN) || page_count(pfn_to_page(sPFN)) == 0)
 				{
 					bUseMixedMap = IMG_TRUE;
 					break;
