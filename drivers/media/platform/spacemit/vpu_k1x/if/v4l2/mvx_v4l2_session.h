@@ -101,6 +101,7 @@ struct mvx_v4l2_session {
 	struct mvx_v4l2_port port[MVX_DIR_MAX];
 	struct dentry *dentry;
 	struct v4l2_ctrl_handler v4l2_ctrl;
+	struct file *fp;
 };
 
 /****************************************************************************

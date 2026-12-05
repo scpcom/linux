@@ -65,9 +65,9 @@ int mvx_v4l2_open(struct file *file)
 	if (ret != 0)
 		goto free_session;
 
-	file->private_data = &session->fh;
+	session->fp = file;
 	v4l2_fh_init(&session->fh, &ctx->vdev);
-	v4l2_fh_add(&session->fh);
+	v4l2_fh_add(&session->fh, session->fp);
 
 	/* Set default port formats. */
 	fmt.type = V4L2_BUF_TYPE_VIDEO_OUTPUT;
