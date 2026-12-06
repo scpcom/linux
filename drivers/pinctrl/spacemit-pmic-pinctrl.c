@@ -238,7 +238,7 @@ static int spacemit_pin_conf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 			reg = pctl->config_desc[pin].deb.reg;
 			msk = pctl->config_desc[pin].deb.en.msk;
 			break;
-		case PIN_CONFIG_OUTPUT:
+		case PIN_CONFIG_LEVEL:
 			reg = pctl->config_desc[pin].output.reg;
 			msk = pctl->config_desc[pin].output.msk;
 			break;
