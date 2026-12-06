@@ -174,7 +174,7 @@ static int spacemit_gpio_get_direction(struct gpio_chip *chip,
 		return -EINVAL;
 }
 
-static void spacemit_gpio_set(struct gpio_chip *chip, unsigned int offset,
+static int spacemit_gpio_set(struct gpio_chip *chip, unsigned int offset,
 			    int value)
 {
 	int ret;
@@ -186,6 +186,8 @@ static void spacemit_gpio_set(struct gpio_chip *chip, unsigned int offset,
 			value ? pctl->config_desc[offset].output.msk : 0);
 	if (ret)
 		dev_err(pctl->dev, "set PIN%d, val:%d, failed\n", offset, value);
+
+	return 0;
 }
 
 static int spacemit_gpio_input(struct gpio_chip *chip, unsigned int offset)
