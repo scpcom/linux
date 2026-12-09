@@ -423,6 +423,8 @@ typedef __s64 time64_t;
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
 #define del_timer timer_delete
 #define del_timer_sync timer_delete_sync
+#endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
 #define from_timer timer_container_of
 #endif
 
