@@ -590,6 +590,7 @@
 	tdm-m-rx-sel = <0>;           /*4-3*/
 	tdm-s-rx-sel = <0>;           /*2-1*/
 	tdm-s-sclk-sel = <0>;         /*0*/
+	hdmi-i2s;
 };
 
 &i2s_tdm_mst0 {

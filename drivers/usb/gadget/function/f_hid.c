@@ -27,6 +27,12 @@ static struct class *hidg_class;
 static DEFINE_IDA(hidg_ida);
 static DEFINE_MUTEX(hidg_ida_lock); /* protects access to hidg_ida */
 
+// ### SIPEED EDIT ###
+#define HIDG_FEATURE_REPORT_TYPE		3
+#define HIDG_TOUCHSCREEN_FEATURE_REPORT_ID	4
+#define HIDG_TOUCHSCREEN_MAX_CONTACTS		10
+// ### SIPEED EDIT END ###
+
 /*-------------------------------------------------------------------------*/
 /*                            HID gadget struct                            */
 
@@ -55,6 +61,8 @@ struct f_hidg {
 	 *              will be used to receive reports.
 	 */
 	bool				use_out_ep;
+	/* attempt to wake up the host before write */
+	bool				wakeup_on_write;
 
 	/* recv report */
 	spinlock_t			read_spinlock;
@@ -454,19 +462,12 @@ static ssize_t f_hidg_write(struct file *file, const char __user *buffer,
 			    size_t count, loff_t *offp)
 {
 	struct f_hidg *hidg  = file->private_data;
-	// ### SIPEED EDIT ###
-	struct usb_composite_dev *cdev = hidg->func.config->cdev;
-	// ### SIPEED EDIT END ###
 	struct usb_request *req;
 	unsigned long flags;
 	ssize_t status = -ENOMEM;
 
 	if (!access_ok(VERIFY_READ, buffer, count))
 		return -EFAULT;
-
-	// ### SIPEED EDIT ###
-	usb_gadget_wakeup(cdev->gadget);
-	// ### SIPEED EDIT END ###
 
 	spin_lock_irqsave(&hidg->write_spinlock, flags);
 
@@ -537,6 +538,12 @@ try_again:
 		ERROR(hidg->func.config->cdev, "in_ep is disabled\n");
 		status = -ESHUTDOWN;
 		goto release_write_pending;
+	}
+
+	if (hidg->wakeup_on_write && hidg->func.config) {
+		struct usb_composite_dev *cdev = hidg->func.config->cdev;
+		if (cdev && cdev->gadget)
+			usb_gadget_wakeup(cdev->gadget);
 	}
 	// ### SIPEED EDIT END ###
 
@@ -706,6 +713,18 @@ static int hidg_setup(struct usb_function *f,
 	case ((USB_DIR_IN | USB_TYPE_CLASS | USB_RECIP_INTERFACE) << 8
 		  | HID_REQ_GET_REPORT):
 		VDBG(cdev, "get_report\n");
+
+		if ((value >> 8) == HIDG_FEATURE_REPORT_TYPE &&
+		    (value & 0xff) == HIDG_TOUCHSCREEN_FEATURE_REPORT_ID) {
+			length = min_t(unsigned int, length, 2);
+			if (length > 0)
+				((u8 *)req->buf)[0] =
+					HIDG_TOUCHSCREEN_FEATURE_REPORT_ID;
+			if (length > 1)
+				((u8 *)req->buf)[1] =
+					HIDG_TOUCHSCREEN_MAX_CONTACTS;
+			goto respond;
+		}
 
 		/* send an empty report */
 		length = min_t(unsigned, length, hidg->report_length);
@@ -1170,6 +1189,7 @@ F_HID_OPT(subclass, 8, 255);
 F_HID_OPT(protocol, 8, 255);
 // ### SIPEED EDIT ###
 F_HID_OPT(no_out_endpoint, 8, 1);
+F_HID_OPT(wakeup_on_write, 8, 1);
 // ### SIPEED EDIT END ###
 F_HID_OPT(report_length, 16, 65535);
 
@@ -1232,6 +1252,7 @@ static struct configfs_attribute *hid_attrs[] = {
 	&f_hid_opts_attr_protocol,
 	// ### SIPEED EDIT ###
 	&f_hid_opts_attr_no_out_endpoint,
+	&f_hid_opts_attr_wakeup_on_write,
 	// ### SIPEED EDIT END ###
 	&f_hid_opts_attr_report_length,
 	&f_hid_opts_attr_report_desc,
@@ -1376,6 +1397,7 @@ static struct usb_function *hidg_alloc(struct usb_function_instance *fi)
 		}
 	}
 	hidg->use_out_ep = !opts->no_out_endpoint;
+	hidg->wakeup_on_write = opts->wakeup_on_write;
 
 	++opts->refcnt;
 	// ### SIPEED EDIT END ###
